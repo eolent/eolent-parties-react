@@ -1,3 +1,11 @@
+export { createPartiesClient } from "./api.ts";
+export type {
+  PartiesClient,
+  PartiesComponents,
+  PartiesFilterableProperties,
+  PartiesOperations,
+  PartiesPaths,
+} from "./api.ts";
 export { MissingClientError, PartiesClientProvider, useClient } from "./client.tsx";
 export { CompaniesPage } from "./companies.tsx";
 export { MembershipsPage } from "./memberships.tsx";

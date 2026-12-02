@@ -1,12 +1,11 @@
 {
   "name": "@eolent/parties",
   "version": "0.2.0-alpha.1",
-  "description": "The Parties screens of Eolent: companies with their addresses, people, relationship names and memberships, as a frontend module (routes, menu, permissions) for the shell.",
+  "description": "The Parties screens of Eolent: companies with their addresses, people, relationship names and memberships, as a frontend module (routes, menu, permissions) for the shell. An add-on module, released with eolent-parties-dotnet.",
   "license": "Apache-2.0",
-  "private": true,
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/eolent/eolent-react.git",
+    "url": "git+https://github.com/eolent/eolent-parties-react.git",
     "directory": "packages/parties"
   },
   "type": "module",
@@ -15,28 +14,34 @@
   "types": "./src/index.ts",
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "build": "node ../../scripts/build-package.ts"
+    "build": "node ../../scripts/build-package.ts",
+    "generate": "node scripts/generate.ts",
+    "check:generated": "node scripts/generate.ts --check"
   },
   "peerDependencies": {
+    "@eolent/api-client": ">=0.2.0-alpha.1 <0.3.0",
+    "@eolent/core": ">=0.2.0-alpha.1 <0.3.0",
+    "@eolent/shell": ">=0.2.0-alpha.1 <0.3.0",
+    "@eolent/ui": ">=0.2.0-alpha.1 <0.3.0",
     "react": "^19.0.0"
   },
-  "dependencies": {
-    "@eolent/api-client": "workspace:*",
-    "@eolent/core": "workspace:*",
-    "@eolent/shell": "workspace:*",
-    "@eolent/ui": "workspace:*"
-  },
   "devDependencies": {
+    "@eolent/api-client": "0.2.0-alpha.1",
+    "@eolent/core": "0.2.0-alpha.1",
+    "@eolent/shell": "0.2.0-alpha.1",
+    "@eolent/ui": "0.2.0-alpha.1",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "jsdom": "29.1.1",
+    "openapi-typescript": "7.13.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "files": [
     "dist",
+    "openapi/parties.v1.json",
     "README.md",
     "LICENSE"
   ],
@@ -55,7 +60,9 @@
   "keywords": [
     "eolent",
     "react",
-    "multi-tenant"
+    "multi-tenant",
+    "parties",
+    "companies"
   ],
   "homepage": "https://eolentislabs.com/eolent/",
   "exports": {

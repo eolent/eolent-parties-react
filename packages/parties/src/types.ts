@@ -1,30 +1,30 @@
-import type { ErpPaths } from "@eolent/api-client/erp";
+import type { PartiesPaths } from "./api.ts";
 
 type JsonBody<Op> = Op extends { responses: { 200: { content: { "application/json": infer B } } } }
   ? B
   : never;
 
 /** A company as the API shows it (`GET /api/v1/companies/{companyId}`). */
-export type CompanyResponse = JsonBody<ErpPaths["/api/v1/companies/{companyId}"]["get"]>;
+export type CompanyResponse = JsonBody<PartiesPaths["/api/v1/companies/{companyId}"]["get"]>;
 /** A person as the API shows it. */
-export type PersonResponse = JsonBody<ErpPaths["/api/v1/people/{personId}"]["get"]>;
+export type PersonResponse = JsonBody<PartiesPaths["/api/v1/people/{personId}"]["get"]>;
 /** A membership as the API shows it. */
-export type MembershipResponse = JsonBody<ErpPaths["/api/v1/memberships/{membershipId}"]["get"]>;
+export type MembershipResponse = JsonBody<PartiesPaths["/api/v1/memberships/{membershipId}"]["get"]>;
 /** A relationship name as the API shows it. */
 export type RelationshipNameResponse = JsonBody<
-  ErpPaths["/api/v1/relationship-names/{relationshipNameId}"]["get"]
+  PartiesPaths["/api/v1/relationship-names/{relationshipNameId}"]["get"]
 >;
 
 type JsonRequest<Op> = Op extends { requestBody: { content: { "application/json": infer B } } } ? B : never;
 
 /** The body of a company create. */
-export type CreateCompanyBody = JsonRequest<ErpPaths["/api/v1/companies"]["post"]>;
+export type CreateCompanyBody = JsonRequest<PartiesPaths["/api/v1/companies"]["post"]>;
 /** The body of an address create. */
-export type CreateAddressBody = JsonRequest<ErpPaths["/api/v1/companies/{companyId}/addresses"]["post"]>;
+export type CreateAddressBody = JsonRequest<PartiesPaths["/api/v1/companies/{companyId}/addresses"]["post"]>;
 /** The body of a person create. */
-export type CreatePersonBody = JsonRequest<ErpPaths["/api/v1/people"]["post"]>;
+export type CreatePersonBody = JsonRequest<PartiesPaths["/api/v1/people"]["post"]>;
 /** The body of a membership create. */
-export type CreateMembershipBody = JsonRequest<ErpPaths["/api/v1/memberships"]["post"]>;
+export type CreateMembershipBody = JsonRequest<PartiesPaths["/api/v1/memberships"]["post"]>;
 
 // The generated body types list every property as required (each may be null) while a form builds them from its fields; the backend's validators decide what must have a value.
 type Fields = Record<string, string | null>;

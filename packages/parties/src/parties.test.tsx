@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { ApiError } from "@eolent/api-client";
-import type { ErpClient } from "@eolent/api-client/erp";
+import type { PartiesClient } from "./api.ts";
 import { createAccess, createModuleRegistry } from "@eolent/core";
 import { AccessProvider } from "@eolent/core/react";
 import { I18nProvider, createTranslator, shellMessages } from "@eolent/shell";
@@ -68,7 +68,7 @@ const acme = {
 
 /** A client that answers from a table of `METHOD path` to a function, and records every call. */
 function fakeClient(answers: Record<string, (options: Record<string, unknown> | undefined) => unknown>): {
-  client: ErpClient;
+  client: PartiesClient;
   calls: Call[];
 } {
   const calls: Call[] = [];
@@ -93,13 +93,13 @@ function fakeClient(answers: Record<string, (options: Record<string, unknown> | 
       put: on("PUT"),
       patch: on("PATCH"),
       delete: on("DELETE"),
-    } as unknown as ErpClient,
+    } as unknown as PartiesClient,
     calls,
   };
 }
 
 function Wrapper(props: {
-  readonly client: ErpClient;
+  readonly client: PartiesClient;
   readonly permissions: readonly string[];
   readonly children: ReactNode;
 }): ReactNode {

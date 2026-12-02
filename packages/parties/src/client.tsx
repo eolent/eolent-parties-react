@@ -1,8 +1,8 @@
 import { createContext, useContext } from "react";
 import type { ReactNode } from "react";
-import type { ErpClient } from "@eolent/api-client/erp";
+import type { PartiesClient } from "./api.ts";
 
-const ClientContext = createContext<ErpClient | undefined>(undefined);
+const ClientContext = createContext<PartiesClient | undefined>(undefined);
 
 /** Thrown when a screen of the module is used without its client: a wiring mistake, never "no data". */
 export class MissingClientError extends Error {
@@ -12,16 +12,16 @@ export class MissingClientError extends Error {
   }
 }
 
-/** Gives the screens of the module the client of the backend (`createErpClient`). */
+/** Gives the screens of the module the client of the backend (`createPartiesClient`). */
 export function PartiesClientProvider(props: {
-  readonly client: ErpClient;
+  readonly client: PartiesClient;
   readonly children?: ReactNode;
 }): ReactNode {
   return <ClientContext value={props.client}>{props.children}</ClientContext>;
 }
 
 /** The client of the nearest provider. */
-export function useClient(): ErpClient {
+export function useClient(): PartiesClient {
   const client = useContext(ClientContext);
   if (client === undefined) {
     throw new MissingClientError();
