@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.2.0-alpha.2
+
+**Upgrade from `0.2.0-alpha.1`:** raise `@eolent/parties` to `0.2.0-alpha.2`; the kit range is unchanged (`>=0.2.0-alpha.1 <0.3.0`). Use it with the backend `Eolent.Parties` `0.2.0-alpha.2`.
+
 ### Changed
 
 - **The API types come from the description of eolent-parties-dotnet built on the kernel `0.2.0-alpha.2`.** The `application/json` body of each PATCH no longer lists required properties (5 bodies), because the server reads every PATCH content type as a JSON Merge Patch (the kernel change, [eolent-dotnet#186](https://github.com/eolent/eolent-dotnet/pull/186)): the `application/json` and `application/merge-patch+json` body types are now the same partial shape. No runtime code changed.
