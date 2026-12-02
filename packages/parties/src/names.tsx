@@ -243,7 +243,8 @@ function NameForm(props: {
                   })
                 : client.patch("/api/v1/relationship-names/{relationshipNameId}", {
                     path: { relationshipNameId: name.id },
-                    body: { texts: texts() },
+                    // The PATCH body type leaves texts optional (omitted = unchanged); renaming always sends the key.
+                    body: { texts: texts() } satisfies { texts: Record<string, string> },
                     headers: { "If-Match": ifMatch(name) },
                   }),
             { create: props.name === undefined },
