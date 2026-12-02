@@ -771,15 +771,15 @@ export interface operations {
                     note?: string | null;
                 };
                 "application/json": {
-                    name: string | null;
-                    kind: string | null;
-                    registrationNumber: string | null;
-                    taxNumber: string | null;
-                    country: string | null;
-                    email: string | null;
-                    phone: string | null;
-                    language: string | null;
-                    note: string | null;
+                    name?: string | null;
+                    kind?: string | null;
+                    registrationNumber?: string | null;
+                    taxNumber?: string | null;
+                    country?: string | null;
+                    email?: string | null;
+                    phone?: string | null;
+                    language?: string | null;
+                    note?: string | null;
                 };
             };
         };
@@ -1167,14 +1167,14 @@ export interface operations {
                     isPrimary?: boolean | null;
                 };
                 "application/json": {
-                    type: string | null;
-                    line1: string | null;
-                    line2: string | null;
-                    city: string | null;
-                    postalCode: string | null;
-                    region: string | null;
-                    country: string | null;
-                    isPrimary: boolean | null;
+                    type?: string | null;
+                    line1?: string | null;
+                    line2?: string | null;
+                    city?: string | null;
+                    postalCode?: string | null;
+                    region?: string | null;
+                    country?: string | null;
+                    isPrimary?: boolean | null;
                 };
             };
         };
@@ -2018,11 +2018,11 @@ export interface operations {
                     reportsToMembershipId?: string | null;
                 };
                 "application/json": {
-                    position: string | null;
+                    position?: string | null;
                     /** Format: date */
-                    validFrom: string | null;
+                    validFrom?: string | null;
                     /** Format: uuid */
-                    reportsToMembershipId: string | null;
+                    reportsToMembershipId?: string | null;
                 };
             };
         };
@@ -2785,14 +2785,14 @@ export interface operations {
                     confirmDistinct?: boolean | null;
                 };
                 "application/json": {
-                    firstName: string | null;
-                    lastName: string | null;
-                    title: string | null;
-                    email: string | null;
-                    phone: string | null;
-                    language: string | null;
-                    note: string | null;
-                    confirmDistinct: boolean | null;
+                    firstName?: string | null;
+                    lastName?: string | null;
+                    title?: string | null;
+                    email?: string | null;
+                    phone?: string | null;
+                    language?: string | null;
+                    note?: string | null;
+                    confirmDistinct?: boolean | null;
                 };
             };
         };
@@ -3519,7 +3519,7 @@ export interface operations {
                     } | null;
                 };
                 "application/json": {
-                    texts: {
+                    texts?: {
                         [key: string]: string;
                     } | null;
                 };
