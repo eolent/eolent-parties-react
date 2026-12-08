@@ -30,6 +30,7 @@ catalog.register("parties", partiesMessages);
 - `PartiesClient` (type): The client of a backend with the Parties module: typed from `openapi/parties.v1.json`, the golden description of eolent-parties-dotnet at the same version.
 - `PartiesComponents` (type): The schemas of that description (`components` of openapi-typescript).
 - `PartiesFilterableProperties` (type): The properties each list operation can be filtered by (`x-eolent-filterable`).
+- `PartiesSortableProperties` (type): The properties each list operation can be sorted by (`x-eolent-sortable`); they type the client's `sort` option.
 - `PartiesOperations` (type): The operations of that description (`operations` of openapi-typescript).
 - `PartiesPaths` (type): The paths of that description (`paths` of openapi-typescript).
 - `MissingClientError` (class): Thrown when a screen of the module is used without its client: a wiring mistake, never "no data".
