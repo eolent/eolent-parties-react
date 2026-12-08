@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { ifMatch } from "@eolent/api-client";
-import type { ErpFilterableProperties, ErpSortableProperties } from "@eolent/api-client/erp";
+import type { PartiesFilterableProperties, PartiesSortableProperties } from "./api.ts";
 import { Allowed, usePermission } from "@eolent/core/react";
 import {
   useAsk,
@@ -123,8 +123,8 @@ function useAddressSpecs(): readonly FieldSpec[] {
 
 type CompaniesPath = "/api/v1/companies";
 // What the list declares (x-eolent-sortable and x-eolent-filterable); the search `q` is the list's own parameter and stays in the toolbar.
-const sortable: readonly ErpSortableProperties[CompaniesPath][] = ["createdAt"];
-const filterable: readonly ErpFilterableProperties[CompaniesPath][] = ["status"];
+const sortable: readonly PartiesSortableProperties[CompaniesPath][] = ["createdAt"];
+const filterable: readonly PartiesFilterableProperties[CompaniesPath][] = ["status"];
 
 /** The companies of the tenant: a searchable list with a state filter, the form of a new company, and the detail of the selected one. */
 export function CompaniesPage(): ReactNode {
@@ -133,7 +133,10 @@ export function CompaniesPage(): ReactNode {
   const client = useClient();
   // The search is in the address (`?q=acme`); the sort and the state filter are too (`?sort=-createdAt&filter[status]=deactivated`), so a filtered list can be linked and reloaded.
   const [{ q }, setSearch] = useSearchState({ q: "" });
-  const grid = useGridQuery<ErpSortableProperties[CompaniesPath], ErpFilterableProperties[CompaniesPath]>({
+  const grid = useGridQuery<
+    PartiesSortableProperties[CompaniesPath],
+    PartiesFilterableProperties[CompaniesPath]
+  >({
     sortable,
     filterable,
   });

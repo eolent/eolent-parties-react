@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { ifMatch } from "@eolent/api-client";
-import type { ErpFilterableProperties, ErpSortableProperties } from "@eolent/api-client/erp";
+import type { PartiesFilterableProperties, PartiesSortableProperties } from "./api.ts";
 import { Allowed } from "@eolent/core/react";
 import { ProblemAlert, useCulture, useDate, useGridQuery, useSearchState, useT } from "@eolent/shell";
 import { useChange, useList, useResource } from "@eolent/shell/data";
@@ -33,8 +33,8 @@ import { Stale } from "./companies.tsx";
 
 type MembershipsPath = "/api/v1/memberships";
 // What the list declares (x-eolent-sortable and x-eolent-filterable). The company, the person and the whole history are filters too, and they stay in the toolbar: a company and a person are chosen from a list, not typed.
-const sortable: readonly ErpSortableProperties[MembershipsPath][] = ["createdAt"];
-const filterable: readonly ErpFilterableProperties[MembershipsPath][] = ["relationshipNameId"];
+const sortable: readonly PartiesSortableProperties[MembershipsPath][] = ["createdAt"];
+const filterable: readonly PartiesFilterableProperties[MembershipsPath][] = ["relationshipNameId"];
 
 const nameOf = (list: readonly Option[], id: string): string =>
   list.find((item) => item.id === id)?.name ?? id;
@@ -90,12 +90,13 @@ export function MembershipsPage(): ReactNode {
   const date = useDate();
   const client = useClient();
   const options = useOptions();
-  const grid = useGridQuery<ErpSortableProperties[MembershipsPath], ErpFilterableProperties[MembershipsPath]>(
-    {
-      sortable,
-      filterable,
-    },
-  );
+  const grid = useGridQuery<
+    PartiesSortableProperties[MembershipsPath],
+    PartiesFilterableProperties[MembershipsPath]
+  >({
+    sortable,
+    filterable,
+  });
   const labels = useGridLabels();
   // The pickers and the history are in the address (`?company=<id>&history=1`); the sort and the relationship are too, as the API names them (`sort=-createdAt&filter[relationshipNameId]=<id>`).
   const [{ company, person, history: historyText }, setFilters] = useSearchState({

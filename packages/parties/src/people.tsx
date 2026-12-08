@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { ifMatch } from "@eolent/api-client";
-import type { ErpFilterableProperties, ErpSortableProperties } from "@eolent/api-client/erp";
+import type { PartiesFilterableProperties, PartiesSortableProperties } from "./api.ts";
 import { Allowed, usePermission } from "@eolent/core/react";
 import {
   useAsk,
@@ -65,8 +65,8 @@ function usePersonSpecs(): readonly FieldSpec[] {
 
 type PeoplePath = "/api/v1/people";
 // What the list declares (x-eolent-sortable and x-eolent-filterable); the search `q` is the list's own parameter and stays in the toolbar.
-const sortable: readonly ErpSortableProperties[PeoplePath][] = ["createdAt"];
-const filterable: readonly ErpFilterableProperties[PeoplePath][] = ["status"];
+const sortable: readonly PartiesSortableProperties[PeoplePath][] = ["createdAt"];
+const filterable: readonly PartiesFilterableProperties[PeoplePath][] = ["status"];
 
 /** The people of the tenant: a searchable list, the form of a new person (a namesake needs a confirmation by someone who may give it), and the detail of the selected one. */
 export function PeoplePage(): ReactNode {
@@ -74,7 +74,7 @@ export function PeoplePage(): ReactNode {
   const client = useClient();
   // The search is in the address (`?q=acme`); the sort and the state filter are too (`?sort=-createdAt&filter[status]=deactivated`), so a filtered list can be linked and reloaded.
   const [{ q }, setSearch] = useSearchState({ q: "" });
-  const grid = useGridQuery<ErpSortableProperties[PeoplePath], ErpFilterableProperties[PeoplePath]>({
+  const grid = useGridQuery<PartiesSortableProperties[PeoplePath], PartiesFilterableProperties[PeoplePath]>({
     sortable,
     filterable,
   });
