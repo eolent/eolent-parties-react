@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+The catch-up with the kit's frozen copy of the package (eolent-react's `packages/parties`, frozen at its `0.2.0-alpha.6`): every change the copy got since this repository was split from it is here, and `src/` now differs from that copy only by the package's own client.
+
+**Upgrade:** install the kit at `0.2.0-alpha.6` (`@eolent/api-client`, `@eolent/core`, `@eolent/shell`, `@eolent/ui`); the screens need its `DataGrid` and the `@eolent/ui` contract. Links with `?status=deactivated` no longer filter: they are `?filter[status]=deactivated`.
+
+### Breaking changes
+
+- **The kit range is `>=0.2.0-alpha.6 <0.3.0`** (was `>=0.2.0-alpha.1`).
+- **Old filter links stop filtering**, and the message key `parties.filter.status` is removed. The companies, people and memberships lists are a `DataGrid` (the kit's G1d, eolent/eolent-react#134). Companies and people: the state filter is in the header of its column (nothing chosen still shows the active ones), a "Created" column sorts the list, and the sort and the state are in the address as the API names them (`?sort=-createdAt&filter[status]=deactivated`); the search stays above the list. Memberships: a "Created" column sorts the list and the relationship is a filter in its column header; the company, the person and the whole history stay above the list. New texts `parties.grid.*` and `parties.field.createdAt`.
+
+### Added
+
+- `PartiesSortableProperties`: the properties each list can be sorted by (`x-eolent-sortable` of the description), generated next to the filterable ones; `PartiesClient` types its `sort` option with them.
+
+### Changed
+
+- **The screens draw only with the parts of the `@eolent/ui` contract** (the kit's DS1g), so an application that swaps `@eolent/ui` for its own implementation of the contract gets on-brand Parties screens. Nothing looks or behaves differently with the default kit. `ActionRow` comes from the kit, not from this package.
+- **The kit's lint rules hold here**: the React hooks and React Compiler rules, ESLint React, zero warnings, and a class, `style` attribute or styling import in `packages/parties/src` fails the lint.
+
 ## 0.2.0-alpha.2
 
 **Upgrade from `0.2.0-alpha.1`:** raise `@eolent/parties` to `0.2.0-alpha.2`; the kit range is unchanged (`>=0.2.0-alpha.1 <0.3.0`). Use it with the backend `Eolent.Parties` `0.2.0-alpha.2`.

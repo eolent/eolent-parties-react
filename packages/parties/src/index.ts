@@ -3,6 +3,7 @@ export type {
   PartiesClient,
   PartiesComponents,
   PartiesFilterableProperties,
+  PartiesSortableProperties,
   PartiesOperations,
   PartiesPaths,
 } from "./api.ts";

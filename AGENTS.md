@@ -25,7 +25,7 @@ packages/parties/             the package
 
 ## The kit and the backend
 
-- The kit is a **peer dependency** (`>=0.2.0-alpha.1 <0.3.0`): an application has one copy of the kit and of its React contexts (access, tenant, the shell), and the screens must use that one. The devDependencies pin the kit release the package is built and tested against. A version of `@eolent/parties` supports one kit minor while the major version is `0`.
+- The kit is a **peer dependency** (`>=0.2.0-alpha.6 <0.3.0`): an application has one copy of the kit and of its React contexts (access, tenant, the shell), and the screens must use that one. The devDependencies pin the kit release the package is built and tested against. A version of `@eolent/parties` supports one kit minor while the major version is `0`.
 - Something the screens need from the kit is a change in eolent-react first, released, then taken here by raising the devDependencies (and the peer range when the minor changes).
 - **The API types** come from `packages/parties/openapi/parties.v1.json`, a verbatim copy of `openapi/parties.v1.json` of eolent-parties-dotnet at the release of the same version. Take a newer one with `pnpm api:refresh <path or URL>`, then `pnpm api:generate`, and commit both. `pnpm api:check` (in CI) fails when the generated files are not what the description generates.
 - The .NET and the React implementation are released together with the same version, so the hub's module catalog can name one version for both.
