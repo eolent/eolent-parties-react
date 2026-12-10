@@ -9,6 +9,7 @@ import { I18nProvider, createTranslator, shellMessages } from "@eolent/shell";
 import type { ReactNode } from "react";
 import {
   CompaniesPage,
+  CompanySectionsProvider,
   MembershipsPage,
   PartiesClientProvider,
   PeoplePage,
@@ -317,6 +318,42 @@ describe("the companies screen", () => {
       path: { companyId: "c1" },
       headers: { "If-Match": '"v1"' },
     });
+  });
+});
+
+describe("a section of another module", () => {
+  it("is a tab of the company for who holds its permission, and is told the company and its version", async () => {
+    const { client } = fakeClient({
+      "GET /api/v1/companies": () => ({ items: [acme], nextCursor: null }),
+      "GET /api/v1/companies/{companyId}": () => acme,
+    });
+    const sections = [
+      {
+        id: "other.checks",
+        label: "Checks",
+        permission: "Other.Checks.Read",
+        component: (props: { readonly companyId: string; readonly version: string }) => (
+          <p>{`checks of ${props.companyId} at ${props.version}`}</p>
+        ),
+      },
+    ];
+    const open = async (permissions: readonly string[]): Promise<void> => {
+      render(
+        <Wrapper client={client} permissions={permissions}>
+          <CompanySectionsProvider sections={sections}>
+            <CompaniesPage />
+          </CompanySectionsProvider>
+        </Wrapper>,
+      );
+      fireEvent.click(await screen.findByRole("link", { name: "Acme" }));
+      await screen.findByRole("tab", { name: "Actions" });
+    };
+    await open(all);
+    expect(screen.queryByRole("tab", { name: "Checks" })).toBeNull();
+    cleanup();
+    await open([...all, "Other.Checks.Read"]);
+    fireEvent.click(screen.getByRole("tab", { name: "Checks" }));
+    expect(await screen.findByText("checks of c1 at v1")).toBeTruthy();
   });
 });
 
