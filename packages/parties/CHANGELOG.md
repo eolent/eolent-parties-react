@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.2.0-alpha.7
+
+**Upgrade from `0.2.0-alpha.6`:** raise `@eolent/parties` to `0.2.0-alpha.7`, and use it with the backend `Eolent.Parties` `0.2.0-alpha.7`. The kit range is unchanged (`>=0.2.0-alpha.6 <0.3.0`).
+
+### Changed
+
+- **Built and tested against the kit `0.2.0-alpha.7`** (`@eolent/api-client`, `@eolent/core`, `@eolent/shell`, `@eolent/ui`), one version for all of Eolent (hub ADR 0024). The screens, and the description they are generated from, did not change.
+
 ## 0.2.0-alpha.6
 
 **The version jumps from `0.2.0-alpha.2` to `0.2.0-alpha.6`:** from this release on, the whole of Eolent has one version (hub ADR 0024), so this module takes the version of the kit it is released with. Versions `0.2.0-alpha.3` to `0.2.0-alpha.5` of this package were never tagged or published (npm has `0.2.0-alpha.1` and `0.2.0-alpha.2` before this one).
