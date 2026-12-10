@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- **An extension point of the company screen**: `CompanySectionsProvider` takes `CompanySection`s, and the open company shows each as a tab (before "Actions") to who holds its permission. Without the provider nothing changes. `@eolent/party-checks` uses it.
+
 ## 0.2.0-alpha.6
 
 **The version jumps from `0.2.0-alpha.2` to `0.2.0-alpha.6`:** from this release on, the whole of Eolent has one version (hub ADR 0024), so this module takes the version of the kit it is released with. Versions `0.2.0-alpha.3` to `0.2.0-alpha.5` of this package were never tagged or published (npm has `0.2.0-alpha.1` and `0.2.0-alpha.2` before this one).

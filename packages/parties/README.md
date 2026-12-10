@@ -54,6 +54,9 @@ The kit's ERP sample (`apps/erp-sample` in [eolent-react](https://github.com/eol
 - `MissingClientError` (class): Thrown when a screen of the module is used without its client: a wiring mistake, never "no data".
 - `PartiesClientProvider` (function): Gives the screens of the module the client of the backend (`createPartiesClient`).
 - `useClient` (function): The client of the nearest provider.
+- `CompanySectionsProvider` (function): Gives the company screen tabs that other modules bring (`@eolent/party-checks`, or the application's own): wrap the `<Shell>` in it with `sections={[...]}`. A tab shows only to who holds its permission; that hides the tab, and the section's own calls are authorized by its backend. A section with the id of a built-in tab or of an earlier section is left out.
+- `CompanySection` (type): A tab of the company screen: `id`, `label` (a message key), `permission` and the `component`.
+- `CompanySectionProps` (type): What the component of a section is told: `companyId` and the loaded company's `version`.
 - `CompaniesPage` (function): The companies of the tenant: a searchable list with a state filter, the form of a new company, and the detail of the selected one.
 - `MembershipsPage` (function): The memberships: who works where, in force today or in the whole history, with the form of a new one and the end and reopen of an existing one.
 - `partiesMessages` (value): The texts of the Parties screens, by culture; every key starts with `parties.` (register them with `createMessageCatalog().register("parties", partiesMessages)`).
