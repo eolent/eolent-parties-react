@@ -12,6 +12,8 @@ export { CompaniesPage } from "./companies.tsx";
 export { MembershipsPage } from "./memberships.tsx";
 export { partiesMessages } from "./messages.ts";
 export { partiesModule } from "./module.ts";
+export { CompanySectionsProvider } from "./sections.tsx";
+export type { CompanySection, CompanySectionProps } from "./sections.tsx";
 export { PeoplePage } from "./people.tsx";
 export { RelationshipNamesPage } from "./names.tsx";
 export type {
