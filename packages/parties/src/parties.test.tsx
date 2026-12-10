@@ -357,6 +357,34 @@ describe("a section of another module", () => {
   });
 });
 
+describe("a section with a taken id", () => {
+  it("is left out, whether it names a built-in tab or an earlier section", async () => {
+    const { client } = fakeClient({
+      "GET /api/v1/companies": () => ({ items: [acme], nextCursor: null }),
+      "GET /api/v1/companies/{companyId}": () => acme,
+    });
+    const section = (id: string, label: string) => ({
+      id,
+      label,
+      permission: "Parties.Companies.Read",
+      component: () => <p>{label}</p>,
+    });
+    render(
+      <Wrapper client={client} permissions={all}>
+        <CompanySectionsProvider
+          sections={[section("actions", "Taken"), section("other", "First"), section("other", "Second")]}
+        >
+          <CompaniesPage />
+        </CompanySectionsProvider>
+      </Wrapper>,
+    );
+    fireEvent.click(await screen.findByRole("link", { name: "Acme" }));
+    expect(await screen.findByRole("tab", { name: "First" })).toBeTruthy();
+    expect(screen.queryByRole("tab", { name: "Taken" })).toBeNull();
+    expect(screen.queryByRole("tab", { name: "Second" })).toBeNull();
+  });
+});
+
 describe("deactivating a company", () => {
   it("asks first, does nothing on Cancel, and sends the deactivate with the version after Deactivate", async () => {
     const { client, calls } = fakeClient({
