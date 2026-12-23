@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.2.0-alpha.14
+
+**Upgrade from `0.2.0-alpha.13`:** raise `@eolent/parties` to `0.2.0-alpha.14`, and use it with the backend `Eolent.Parties` `0.2.0-alpha.14`. The kit range is unchanged (`>=0.2.0-alpha.6 <0.3.0`). Nothing in the module itself changed between `0.2.0-alpha.13` and this version.
+
+### Changed
+
+- **Built and tested against the kit `0.2.0-alpha.14`** (`@eolent/api-client`, `@eolent/core`, `@eolent/shell`, `@eolent/ui`), one version for all of Eolent (hub ADR 0024). The screens, and the description they are generated from (the golden file of `Eolent.Parties` `0.2.0-alpha.14`, unchanged), did not change.
+
 ## 0.2.0-alpha.13
 
 **Upgrade from `0.2.0-alpha.9`:** raise `@eolent/parties` to `0.2.0-alpha.13`, and use it with the backend `Eolent.Parties` `0.2.0-alpha.13`. The kit range is unchanged (`>=0.2.0-alpha.6 <0.3.0`). `0.2.0-alpha.10`, `-alpha.11` and `-alpha.12` were never released for this module.
