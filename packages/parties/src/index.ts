@@ -10,7 +10,7 @@ export type {
 export { MissingClientError, PartiesClientProvider, useClient } from "./client.tsx";
 export { CompaniesPage } from "./companies.tsx";
 export { MembershipsPage } from "./memberships.tsx";
-export { partiesMessages } from "./messages.ts";
+export { partiesLanguages, partiesMessages } from "./messages.ts";
 export { partiesModule } from "./module.ts";
 export { CompanySectionsProvider } from "./sections.tsx";
 export type { CompanySection, CompanySectionProps } from "./sections.tsx";

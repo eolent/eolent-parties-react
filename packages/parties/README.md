@@ -11,14 +11,20 @@ npm install @eolent/parties
 The backend needs the Parties module (`Eolent.Parties` on nuget.org).
 
 ```tsx
-import { createPartiesClient, PartiesClientProvider, partiesMessages, partiesModule } from "@eolent/parties";
+import {
+  createPartiesClient,
+  PartiesClientProvider,
+  partiesLanguages,
+  partiesMessages,
+  partiesModule,
+} from "@eolent/parties";
 
 const partiesClient = createPartiesClient({
   baseUrl: "https://api.example.com",
   getToken: () => session.getToken(),
 }); // the options of createClient of @eolent/api-client
 registry.register(partiesModule());
-catalog.register("parties", partiesMessages);
+catalog.register("parties", { ...partiesMessages, ...partiesLanguages });
 // <PartiesClientProvider client={partiesClient}> around the shell
 ```
 
@@ -28,7 +34,7 @@ The module does not render a page of its own. An Eolent application's web projec
 
 1. **The backend has the module.** The application's host references `Eolent.Parties` from nuget.org and adds the module, so the API serves its operations and its permissions exist.
 2. **Install the package** in the web project: `npm install @eolent/parties` (the kit is already there).
-3. **Register it** in `src/modules/index.ts`, where the template keeps the application's `registry` and `catalog`: `registry.register(partiesModule())` and `catalog.register("parties", partiesMessages)`.
+3. **Register it** in `src/modules/index.ts`, where the template keeps the application's `registry` and `catalog`: `registry.register(partiesModule())` and `catalog.register("parties", { ...partiesMessages, ...partiesLanguages })`.
 4. **Give it its client** in `src/App.tsx`: wrap the `<Shell>` (next to the template's `TenantsClientProvider` and the others) in `<PartiesClientProvider client={createPartiesClient(options)}>`, with the same options (`baseUrl`, `getToken`) as the application's own client.
 
 What happens then:
@@ -36,7 +42,7 @@ What happens then:
 - `partiesModule()` gives the registry the companies, people, relationship names and memberships pages (`/companies`, `/companies/:id`, `/people`, ...), its menu entries, and the searches of the "Go to" palette. Each route and menu entry names a permission of the backend manifest, for example `Parties.Companies.Read`.
 - The shell matches the address against the registered routes and renders the route's component in its layout. It shows only the menu entries whose permission the signed-in person holds (their access, `GET /api/v1/me/access`), and a route they may not open shows the shell's "no access" notice instead.
 - The screens call the API through the client of the provider, with the person's token, so the backend applies the tenant and the permissions; the screen hides what the person may not do, the backend refuses it.
-- The texts come from the catalog in the person's culture (English and Czech are in `partiesMessages`).
+- The texts come from the catalog in the person's culture (English and Czech are in `partiesMessages`, ten more languages load lazily from `partiesLanguages`).
 
 The kit's ERP sample (`apps/erp-sample` in [eolent-react](https://github.com/eolent/eolent-react)) wires Parties and Invoicing exactly this way.
 
@@ -59,7 +65,8 @@ The kit's ERP sample (`apps/erp-sample` in [eolent-react](https://github.com/eol
 - `CompanySectionProps` (type): What the component of a section is told: `companyId` and the loaded company's `version`.
 - `CompaniesPage` (function): The companies of the tenant: a searchable list with a state filter, the form of a new company, and the detail of the selected one.
 - `MembershipsPage` (function): The memberships: who works where, in force today or in the whole history, with the form of a new one and the end and reopen of an existing one.
-- `partiesMessages` (value): The texts of the Parties screens, by culture; every key starts with `parties.` (register them with `createMessageCatalog().register("parties", partiesMessages)`).
+- `partiesLanguages` (value): The other languages of the Parties screens, one lazy file each (German, Spanish, French, Italian, Brazilian Portuguese, Polish, Dutch, Slovak, Japanese, Simplified Chinese; machine drafts, unreviewed): register with `catalog.register("parties", { ...partiesMessages, ...partiesLanguages })` and the catalog loads a language when the person chooses it. Needs `@eolent/shell` 0.2.0-alpha.16 or later.
+- `partiesMessages` (value): The texts of the Parties screens, by culture; every key starts with `parties.` (register them with `createMessageCatalog().register("parties", { ...partiesMessages, ...partiesLanguages })`).
 - `partiesModule` (function): The frontend module of Parties: six routes (the companies and people pages also at `/companies/:id` and `/people/:id`, which open one record), four menu entries and the searches of companies and people for the "Go to" palette, with the permissions of the backend manifest (`Parties.*`). Register it with `registry.register(partiesModule())`, give the shell a `PartiesClientProvider`, and register `partiesMessages` in the message catalog.
 - `PeoplePage` (function): The people of the tenant: a searchable list, the form of a new person (a namesake needs a confirmation by someone who may give it), and the detail of the selected one.
 - `RelationshipNamesPage` (function): The relationship names of the tenant (owner, employee, ...): the list with the deactivated ones, a new name, a rename, deactivate and reactivate, and the starting set.

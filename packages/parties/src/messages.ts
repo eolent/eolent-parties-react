@@ -1,4 +1,6 @@
-/** The texts of the Parties screens, by culture; every key starts with `parties.` (register them with `createMessageCatalog().register("parties", partiesMessages)`). */
+import type { ModuleMessages } from "@eolent/shell/data";
+
+/** The texts of the Parties screens, by culture; every key starts with `parties.` (register them with `createMessageCatalog().register("parties", { ...partiesMessages, ...partiesLanguages })`). */
 export const partiesMessages: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   en: {
     "parties.picker.company": "Find a company",
@@ -244,4 +246,18 @@ export const partiesMessages: Readonly<Record<string, Readonly<Record<string, st
     "parties.companies.none": "Zatím žádné firmy. Přidejte první.",
     "parties.people.none": "Zatím žádné osoby. Přidejte první.",
   },
+};
+
+/** The other languages of the Parties screens, one lazy file each (`messages.de.ts`, ...; German, Spanish, French, Italian, Brazilian Portuguese, Polish, Dutch, Slovak, Japanese, Simplified Chinese; machine drafts, unreviewed). Register them with the English and Czech texts: `catalog.register("parties", { ...partiesMessages, ...partiesLanguages })`; the catalog loads a language when the person chooses it. */
+export const partiesLanguages: Readonly<Record<string, ModuleMessages>> = {
+  de: () => import("./messages.de.ts"),
+  es: () => import("./messages.es.ts"),
+  fr: () => import("./messages.fr.ts"),
+  it: () => import("./messages.it.ts"),
+  "pt-BR": () => import("./messages.pt-BR.ts"),
+  pl: () => import("./messages.pl.ts"),
+  nl: () => import("./messages.nl.ts"),
+  sk: () => import("./messages.sk.ts"),
+  ja: () => import("./messages.ja.ts"),
+  "zh-Hans": () => import("./messages.zh-Hans.ts"),
 };
