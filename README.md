@@ -4,18 +4,19 @@ The React implementation of the **Parties** add-on module of [Eolent](https://gi
 
 It is an add-on, not part of the kit (hub ADR 0013): it is built on the kit's published packages (`@eolent/api-client`, `@eolent/core`, `@eolent/shell`, `@eolent/ui` from [eolent-react](https://github.com/eolent/eolent-react)), which it takes as peer dependencies, and it is released together with the .NET module, [eolent-parties-dotnet](https://github.com/eolent/eolent-parties-dotnet), with the same version. Its API types are generated from that repository's golden OpenAPI description of the module.
 
-| Version of `@eolent/parties` | Kit (`@eolent/*`)        | Backend (`Eolent.Parties`) |
-| ---------------------------- | ------------------------ | -------------------------- |
-| `0.2.0-alpha.17`             | `>=0.2.0-alpha.6 <0.3.0` | `0.2.0-alpha.17`           |
-| `0.2.0-alpha.15`             | `>=0.2.0-alpha.6 <0.3.0` | `0.2.0-alpha.15`           |
-| `0.2.0-alpha.14`             | `>=0.2.0-alpha.6 <0.3.0` | `0.2.0-alpha.14`           |
-| `0.2.0-alpha.13`             | `>=0.2.0-alpha.6 <0.3.0` | `0.2.0-alpha.13`           |
-| `0.2.0-alpha.9`              | `>=0.2.0-alpha.6 <0.3.0` | `0.2.0-alpha.9`            |
-| `0.2.0-alpha.8`              | `>=0.2.0-alpha.6 <0.3.0` | `0.2.0-alpha.8`            |
-| `0.2.0-alpha.7`              | `>=0.2.0-alpha.6 <0.3.0` | `0.2.0-alpha.7`            |
-| `0.2.0-alpha.6`              | `>=0.2.0-alpha.6 <0.3.0` | `0.2.0-alpha.6`            |
-| `0.2.0-alpha.2`              | `>=0.2.0-alpha.1 <0.3.0` | `0.2.0-alpha.2`            |
-| `0.2.0-alpha.1`              | `>=0.2.0-alpha.1 <0.3.0` | `0.2.0-alpha.1`            |
+| Version of `@eolent/parties` | Kit (`@eolent/*`)         | Backend (`Eolent.Parties`) |
+| ---------------------------- | ------------------------- | -------------------------- |
+| `0.2.0-alpha.18`             | `>=0.2.0-alpha.16 <0.3.0` | `0.2.0-alpha.18`           |
+| `0.2.0-alpha.17`             | `>=0.2.0-alpha.6 <0.3.0`  | `0.2.0-alpha.17`           |
+| `0.2.0-alpha.15`             | `>=0.2.0-alpha.6 <0.3.0`  | `0.2.0-alpha.15`           |
+| `0.2.0-alpha.14`             | `>=0.2.0-alpha.6 <0.3.0`  | `0.2.0-alpha.14`           |
+| `0.2.0-alpha.13`             | `>=0.2.0-alpha.6 <0.3.0`  | `0.2.0-alpha.13`           |
+| `0.2.0-alpha.9`              | `>=0.2.0-alpha.6 <0.3.0`  | `0.2.0-alpha.9`            |
+| `0.2.0-alpha.8`              | `>=0.2.0-alpha.6 <0.3.0`  | `0.2.0-alpha.8`            |
+| `0.2.0-alpha.7`              | `>=0.2.0-alpha.6 <0.3.0`  | `0.2.0-alpha.7`            |
+| `0.2.0-alpha.6`              | `>=0.2.0-alpha.6 <0.3.0`  | `0.2.0-alpha.6`            |
+| `0.2.0-alpha.2`              | `>=0.2.0-alpha.1 <0.3.0`  | `0.2.0-alpha.2`            |
+| `0.2.0-alpha.1`              | `>=0.2.0-alpha.1 <0.3.0`  | `0.2.0-alpha.1`            |
 
 How to use it is in the [package README](packages/parties/README.md). How to work on it is in [`AGENTS.md`](AGENTS.md). Licence: Apache-2.0.
 

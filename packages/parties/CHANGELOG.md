@@ -2,12 +2,17 @@
 
 ## Unreleased
 
+## 0.2.0-alpha.18
+
+**Upgrade from `0.2.0-alpha.17`:** raise `@eolent/parties` to `0.2.0-alpha.18`, and use it with the backend `Eolent.Parties` `0.2.0-alpha.18`. The kit range is now `>=0.2.0-alpha.16 <0.3.0` (see Changed).
+
 ### Added
 
 - The screens in German, Spanish, French, Italian, Brazilian Portuguese, Polish, Dutch, Slovak, Japanese and Simplified Chinese: lazy files exported as `partiesLanguages`, machine drafts that are unreviewed. Register `{ ...partiesMessages, ...partiesLanguages }` and the catalog loads a language when the person chooses it.
 
 ### Changed
 
+- **Built and tested against the kit `0.2.0-alpha.18`** (`@eolent/api-client`, `@eolent/core`, `@eolent/shell`, `@eolent/ui`), one version for all of Eolent (hub ADR 0024).
 - **Breaking:** the peer range of `@eolent/shell` is now `>=0.2.0-alpha.16 <0.3.0`: the first release with the language picker and lazy languages. **Breaking for applications on the kit `0.2.0-alpha.6` to `0.2.0-alpha.15`:** raise the kit to `0.2.0-alpha.16` or later first (this version needs it to install).
 
 ## 0.2.0-alpha.17
