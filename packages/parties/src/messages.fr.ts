@@ -96,8 +96,8 @@ const messages: Readonly<Record<string, string>> = {
   "parties.action.reactivate": "Réactiver",
   "parties.action.erase": "Effacer",
   "parties.action.deactivate.help":
-    "Le masque dans les listes et les sélecteurs. Rien n’est supprimé, et la réactivation reste possible.",
-  "parties.action.reactivate.help": "L’affiche de nouveau dans les listes et les sélecteurs.",
+    "Masque l’élément dans les listes et les sélecteurs. Rien n’est supprimé, et la réactivation reste possible.",
+  "parties.action.reactivate.help": "Affiche de nouveau l’élément dans les listes et les sélecteurs.",
   "parties.action.erase.help":
     "Supprime définitivement les données personnelles (RGPD). Vous devez d’abord saisir le nom.",
   "parties.erase.title": "Effacer {name}",

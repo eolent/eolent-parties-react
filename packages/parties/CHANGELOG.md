@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- The screens in German, Spanish, French, Italian, Brazilian Portuguese, Polish, Dutch, Slovak, Japanese and Simplified Chinese: lazy files exported as `partiesLanguages`, machine drafts that are unreviewed. Register `{ ...partiesMessages, ...partiesLanguages }` and the catalog loads a language when the person chooses it.
+
+### Changed
+
+- The peer range of `@eolent/shell` is now `>=0.2.0-alpha.16 <0.3.0`: the first release with the language picker and lazy languages. Applications on `0.2.0-alpha.6` to `0.2.0-alpha.15` raise the kit first.
+
 ## 0.2.0-alpha.17
 
 **Upgrade from `0.2.0-alpha.15`:** raise `@eolent/parties` to `0.2.0-alpha.17`, and use it with the backend `Eolent.Parties` `0.2.0-alpha.17`. The kit range is unchanged (`>=0.2.0-alpha.6 <0.3.0`). Nothing in the module itself changed between `0.2.0-alpha.15` and this version. `0.2.0-alpha.16` was never released for this module.

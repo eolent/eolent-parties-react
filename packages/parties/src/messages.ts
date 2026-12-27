@@ -1,6 +1,6 @@
 import type { ModuleMessages } from "@eolent/shell/data";
 
-/** The texts of the Parties screens, by culture; every key starts with `parties.` (register them with `createMessageCatalog().register("parties", partiesMessages)`). */
+/** The texts of the Parties screens, by culture; every key starts with `parties.` (register them with `createMessageCatalog().register("parties", { ...partiesMessages, ...partiesLanguages })`). */
 export const partiesMessages: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   en: {
     "parties.picker.company": "Find a company",
