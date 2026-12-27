@@ -25,7 +25,7 @@ The module does not render a page of its own. An Eolent application's web projec
 
 1. **The backend has the module.** The application's host references `Eolent.Parties` from nuget.org and adds the module, so the API serves its operations and its permissions exist.
 2. **Install the package** in the web project: `npm install @eolent/parties` (the kit is already there).
-3. **Register it** in `src/modules/index.ts`, where the template keeps the application's `registry` and `catalog`: `registry.register(partiesModule())` and `catalog.register("parties", partiesMessages)`.
+3. **Register it** in `src/modules/index.ts`, where the template keeps the application's `registry` and `catalog`: `registry.register(partiesModule())` and `catalog.register("parties", { ...partiesMessages, ...partiesLanguages })`.
 4. **Give it its client** in `src/App.tsx`: wrap the `<Shell>` (next to the template's `TenantsClientProvider` and the others) in `<PartiesClientProvider client={createPartiesClient(options)}>`, with the same options (`baseUrl`, `getToken`) as the application's own client.
 
 What happens then:
@@ -33,6 +33,6 @@ What happens then:
 - `partiesModule()` gives the registry the companies, people, relationship names and memberships pages (`/companies`, `/companies/:id`, `/people`, ...), its menu entries, and the searches of the "Go to" palette. Each route and menu entry names a permission of the backend manifest, for example `Parties.Companies.Read`.
 - The shell matches the address against the registered routes and renders the route's component in its layout. It shows only the menu entries whose permission the signed-in person holds (their access, `GET /api/v1/me/access`), and a route they may not open shows the shell's "no access" notice instead.
 - The screens call the API through the client of the provider, with the person's token, so the backend applies the tenant and the permissions; the screen hides what the person may not do, the backend refuses it.
-- The texts come from the catalog in the person's culture (English and Czech are in `partiesMessages`).
+- The texts come from the catalog in the person's culture (English and Czech are in `partiesMessages`, ten more languages load lazily from `partiesLanguages`).
 
 The kit's ERP sample (`apps/erp-sample` in [eolent-react](https://github.com/eolent/eolent-react)) wires Parties and Invoicing exactly this way. The package README, [`packages/parties/README.md`](packages/parties/README.md), lists every export.
