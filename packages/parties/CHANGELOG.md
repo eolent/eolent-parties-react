@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.2.0-alpha.19
+
+**Upgrade from `0.2.0-alpha.18`:** raise `@eolent/parties` to `0.2.0-alpha.19`, and use it with the backend `Eolent.Parties` `0.2.0-alpha.19`. The kit range is unchanged (`>=0.2.0-alpha.16 <0.3.0`).
+
+### Changed
+
+- **Built and tested against the kit `0.2.0-alpha.19`** (`@eolent/api-client`, `@eolent/core`, `@eolent/shell`, `@eolent/ui`), one version for all of Eolent (hub ADR 0024). Released with every kernel release at the kernel's version (hub ADR 0024); no change of its own.
+
 ## 0.2.0-alpha.18
 
 **Upgrade from `0.2.0-alpha.17`:** raise `@eolent/parties` to `0.2.0-alpha.18`, and use it with the backend `Eolent.Parties` `0.2.0-alpha.18`. The kit range is now `>=0.2.0-alpha.16 <0.3.0` (see Changed).
