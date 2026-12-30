@@ -17,6 +17,7 @@ import {
   partiesMessages,
   partiesModule,
 } from "./index.ts";
+import { useCompanyImport, usePersonImport } from "./import.ts";
 
 afterEach(cleanup);
 
@@ -1293,5 +1294,62 @@ describe("a new membership", () => {
         calls.filter((call) => call.path === "/api/v1/people").map((call) => call.options?.filter),
       ).toContainEqual({ status: "active" });
     });
+  });
+});
+
+describe("Import from Excel", () => {
+  const lists = {
+    "GET /api/v1/companies": () => ({ items: [acme], nextCursor: null }),
+    "GET /api/v1/people": () => ({ items: [], nextCursor: null }),
+  };
+
+  it("is offered on both lists to who may import and create, and to nobody else", async () => {
+    for (const [page, permission] of [
+      [<CompaniesPage key="c" />, "Parties.Companies"],
+      [<PeoplePage key="p" />, "Parties.People"],
+    ] as const) {
+      const { client } = fakeClient(lists);
+      show(client, [`${permission}.Read`, `${permission}.Create`, `${permission}.Import`], page);
+      fireEvent.click(await screen.findByRole("button", { name: "Import from Excel" }));
+      expect(await screen.findByRole("dialog", { name: /Companies|People/, hidden: true })).toBeDefined();
+      cleanup();
+
+      show(client, [`${permission}.Read`, `${permission}.Create`], page);
+      await screen.findByRole("button", { name: /^New / });
+      expect(screen.queryByRole("button", { name: "Import from Excel" })).toBeNull();
+      cleanup();
+    }
+  });
+
+  it("sends the rows to the import of the entity, with the key of the confirmed import", async () => {
+    const answer = { dryRun: false, created: 1, skipped: 0, errors: [] };
+    const { client, calls } = fakeClient({
+      "POST /api/v1/companies/actions/import": () => answer,
+      "POST /api/v1/people/actions/import": () => answer,
+    });
+    for (const [hook, path, key] of [
+      [useCompanyImport, "/api/v1/companies/actions/import", "registrationNumber"],
+      [usePersonImport, "/api/v1/people/actions/import", "email"],
+    ] as const) {
+      const { result } = renderHook(hook, {
+        wrapper: ({ children }) => (
+          <Wrapper client={client} permissions={all}>
+            {children}
+          </Wrapper>
+        ),
+      });
+      expect(result.current.keyName).toBe(key);
+      const signal = new AbortController().signal;
+      await result.current.run([{ name: "A" }], { dryRun: false, idempotencyKey: "k1", signal });
+      expect(calls.at(-1)).toEqual({
+        method: "POST",
+        path,
+        options: {
+          body: { dryRun: false, rows: [{ name: "A" }] },
+          headers: { "Idempotency-Key": "k1" },
+          signal,
+        },
+      });
+    }
   });
 });

@@ -4,6 +4,7 @@ import { ifMatch } from "@eolent/api-client";
 import type { PartiesFilterableProperties, PartiesSortableProperties } from "./api.ts";
 import { Allowed, usePermission } from "@eolent/core/react";
 import {
+  ListImport,
   useAsk,
   ProblemAlert,
   RecordLink,
@@ -35,6 +36,7 @@ import {
 } from "@eolent/ui";
 import type { GridColumn } from "@eolent/ui";
 import { useClient } from "./client.tsx";
+import { usePersonImport } from "./import.ts";
 import { statusFilter, useGridLabels } from "./grid.ts";
 import { Fields, FormActions, createBody, patchBody, valuesOf } from "@eolent/shell/forms";
 import type { FieldSpec, Values } from "@eolent/shell/forms";
@@ -143,19 +145,23 @@ export function PeoplePage(): ReactNode {
     [t, date],
   );
   const labels = useGridLabels("active");
+  const importRows = usePersonImport();
   return (
     <Page
       title={t("parties.people.title")}
       actions={
-        <Allowed permission="Parties.People.Create">
-          <Button
-            onClick={() => {
-              setCreating(true);
-            }}
-          >
-            {t("parties.people.new")}
-          </Button>
-        </Allowed>
+        <>
+          <ListImport title={t("parties.people.title")} description={importRows} onImported={list.reload} />
+          <Allowed permission="Parties.People.Create">
+            <Button
+              onClick={() => {
+                setCreating(true);
+              }}
+            >
+              {t("parties.people.new")}
+            </Button>
+          </Allowed>
+        </>
       }
       detail={
         <>

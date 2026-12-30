@@ -61,6 +61,7 @@ const messages: Readonly<Record<string, string>> = {
   "parties.field.title": "Título",
   "parties.field.company": "Empresa",
   "parties.field.person": "Pessoa",
+  "parties.import.person": "Pessoa (e-mail)",
   "parties.field.relationship": "Relação",
   "parties.field.validFrom": "De",
   "parties.field.validTo": "Até",

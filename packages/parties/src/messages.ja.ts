@@ -61,6 +61,7 @@ const messages: Readonly<Record<string, string>> = {
   "parties.field.title": "肩書き",
   "parties.field.company": "会社",
   "parties.field.person": "個人",
+  "parties.import.person": "担当者（メールアドレス）",
   "parties.field.relationship": "関係",
   "parties.field.validFrom": "開始",
   "parties.field.validTo": "終了",
