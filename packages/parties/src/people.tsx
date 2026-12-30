@@ -38,7 +38,9 @@ import { useClient } from "./client.tsx";
 import { statusFilter, useGridLabels } from "./grid.ts";
 import { Fields, FormActions, createBody, patchBody, valuesOf } from "@eolent/shell/forms";
 import type { FieldSpec, Values } from "@eolent/shell/forms";
-import { Stale, StatusBadge } from "./companies.tsx";
+import { StatusBadge } from "./companies.tsx";
+import { useCompanyName } from "./holder.tsx";
+import { Stale } from "./stale.tsx";
 import { asPersonBody } from "./types.ts";
 import type { PersonResponse } from "./types.ts";
 
@@ -373,10 +375,25 @@ function PersonDetail(props: {
       }
     >
       <Stack gap="xl">
+        <LinkedCompany id={result.value.linkedCompanyId} />
         <PersonForm person={result.value} onSaved={done} onReload={reload} />
         <PersonActions person={result.value} onChanged={done} />
       </Stack>
     </Section>
+  );
+}
+
+/** The company of kind natural person that is this person (P2), with a way to it, for who may read companies. */
+function LinkedCompany(props: { readonly id: string | null }): ReactNode {
+  const t = useT();
+  const company = useCompanyName(props.id ?? "");
+  return company === undefined ? null : (
+    <Stack direction="horizontal" gap="sm" align="center">
+      <Text size="base">{t("parties.person.linkedCompany")}</Text>
+      <RecordLink base="/companies" id={company.id}>
+        {company.name}
+      </RecordLink>
+    </Stack>
   );
 }
 
@@ -470,6 +487,7 @@ function PersonActions(props: {
   const [confirm, setConfirm] = useState("");
   const { person } = props;
   const label = `${person.firstName} ${person.lastName}`;
+  const linked = useCompanyName(erasing ? (person.linkedCompanyId ?? "") : "");
   const finish = (result: unknown): void => {
     if (result !== undefined) {
       setErasing(false);
@@ -576,6 +594,14 @@ function PersonActions(props: {
         >
           <Stack>
             <Text size="base">{t("parties.erase.warning", { name: label })}</Text>
+            {person.linkedCompanyId === null ? null : (
+              <Text size="base">
+                {linked === undefined
+                  ? t("parties.erase.alsoCompanyUnnamed")
+                  : t("parties.erase.alsoCompany", { name: linked.name })}
+              </Text>
+            )}
+            <Text size="base">{t("parties.erase.positions")}</Text>
             <Input
               aria-label={t("parties.erase.confirmLabel")}
               value={confirm}

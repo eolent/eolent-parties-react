@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+**Needs the backend with these rules** (further numbers, the person of a company and the filter of shared tax numbers); the screens do not work against `Eolent.Parties` `0.2.0-alpha.20`.
+
+### Added
+
+- Companies: a **tax number** column and the filter **Only shared tax numbers**. A tax number that another company has is refused at the field with the name of that company and a link to it, for who may read companies.
+- A company of a natural person: the picker **This company is this person**, on the form of a new company and on the company, for who may read people; without a link the screen says that erasing a person will not erase the company. A person shows the company that is them.
+- A tab **Numbers** of a company: the further registration numbers, with add, edit and remove.
+- An address can be **edited in place**, so it keeps its identifier.
+
+### Changed
+
+- The confirmation of an erasure names the record that is erased with it, and says that the memberships of an erased person lose their position.
+- A new membership offers active people only.
+- `numbers` is now the id of a built-in tab of a company: a section of another module with that id is left out.
+
 ## 0.2.0-alpha.20
 
 **Upgrade from `0.2.0-alpha.19`:** raise `@eolent/parties` to `0.2.0-alpha.20`, and use it with the backend `Eolent.Parties` `0.2.0-alpha.20`. The kit range is unchanged (`>=0.2.0-alpha.16 <0.3.0`).

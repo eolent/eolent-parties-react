@@ -23,7 +23,7 @@ import { Fields, FormActions } from "@eolent/shell/forms";
 import type { FieldSpec, Values } from "@eolent/shell/forms";
 import { asTextsBody } from "./types.ts";
 import type { RelationshipNameResponse } from "./types.ts";
-import { Stale } from "./companies.tsx";
+import { Stale } from "./stale.tsx";
 
 /** The languages a relationship name has a display text in. */
 const languages = ["en", "cs"] as const;

@@ -62,6 +62,8 @@ const acme = {
   status: "active",
   isErased: false,
   addresses: [],
+  personId: null,
+  numbers: [],
   version: "v1",
   createdAt: "2026-11-25T10:00:00Z",
   updatedAt: "2026-11-25T10:00:00Z",
@@ -849,5 +851,447 @@ describe("the record searches of the palette", () => {
     ]);
     expect(companies?.permission).toBe("Parties.Companies.Read");
     expect(people?.permission).toBe("Parties.People.Read");
+  });
+});
+
+const otherId = "0190a1b2-0000-7000-8000-000000000002";
+const other = { ...acme, id: otherId, name: "Zeta" };
+// The API puts the id of the company that has a number into the text of the violation only.
+const held = (code: string, pointer: string): ApiError =>
+  problem(400, "Eolent.Validation", [{ code, pointer, detail: `It is taken: ${otherId}.` }]);
+const jana = {
+  id: "p1",
+  firstName: "Jana",
+  lastName: "Mala",
+  title: null,
+  email: null,
+  phone: null,
+  language: null,
+  note: null,
+  status: "active",
+  isErased: false,
+  linkedCompanyId: null,
+  companyIds: [],
+  version: "v1",
+  createdAt: "x",
+  updatedAt: "x",
+};
+const sole = { ...acme, name: "Jana Mala, trader", kind: "naturalPerson" };
+
+type Answers = Record<string, (options: Record<string, unknown> | undefined) => unknown>;
+
+const companyAnswers = (company: Record<string, unknown>): Answers => ({
+  "GET /api/v1/companies": () => ({ items: [company], nextCursor: null }),
+  "GET /api/v1/companies/{companyId}": (options) =>
+    (options?.path as { companyId: string }).companyId === otherId ? other : company,
+  "GET /api/v1/people": () => ({ items: [jana], nextCursor: null }),
+  "GET /api/v1/people/{personId}": () => jana,
+});
+
+const show = (client: PartiesClient, permissions: readonly string[], page = <CompaniesPage />): void => {
+  render(
+    <Wrapper client={client} permissions={permissions}>
+      {page}
+    </Wrapper>,
+  );
+};
+
+const open = async (name: string, tab?: string): Promise<void> => {
+  fireEvent.click(await screen.findByRole("link", { name }));
+  await screen.findByRole("tab", { name: "Details" });
+  if (tab !== undefined) {
+    fireEvent.click(screen.getByRole("tab", { name: tab }));
+  }
+};
+
+const sent = (calls: readonly Call[], method: string): Call[] =>
+  calls.filter((call) => call.method === method);
+
+const newCompanyDialog = async (): Promise<HTMLElement> => {
+  fireEvent.click(await screen.findByRole("button", { name: "New company" }));
+  return screen.findByRole("dialog", { name: "New company", hidden: true });
+};
+
+const pick = async (within_: HTMLElement, name: string): Promise<void> => {
+  const box = within(within_).getByRole("combobox", { name: "This company is this person" });
+  fireEvent.change(box, { target: { value: name.slice(0, 3) } });
+  fireEvent.click(await within(within_).findByRole("option", { name, hidden: true }));
+};
+
+describe("the tax number of a company", () => {
+  it("is refused at the field with the name of the company that has it, and a way to it", async () => {
+    const { client } = fakeClient({
+      ...companyAnswers(acme),
+      "POST /api/v1/companies": () => {
+        throw held("Parties.Company.TaxNumberExists", "/taxNumber");
+      },
+    });
+    show(client, all);
+    const dialog = await newCompanyDialog();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Create" }));
+    expect(await within(dialog).findByText("Zeta already has this tax number.")).toBeTruthy();
+    expect(within(dialog).getByLabelText("Tax number").getAttribute("aria-invalid")).toBe("true");
+    fireEvent.click(within(dialog).getByRole("link", { name: "Open Zeta" }));
+    expect(await screen.findByRole("region", { name: /Zeta/ })).toBeTruthy();
+  });
+
+  it("keeps the text of the backend for who may not read companies", async () => {
+    const { client, calls } = fakeClient({
+      ...companyAnswers(acme),
+      "POST /api/v1/companies": () => {
+        throw held("Parties.Company.TaxNumberExists", "/taxNumber");
+      },
+    });
+    show(client, ["Parties.Companies.Create"]);
+    const dialog = await newCompanyDialog();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Create" }));
+    expect(await within(dialog).findByText(`It is taken: ${otherId}.`)).toBeTruthy();
+    expect(calls.some((call) => call.path === "/api/v1/companies/{companyId}")).toBe(false);
+  });
+
+  it("can be listed, and the list can be limited to the companies that share one", async () => {
+    const { client, calls } = fakeClient(companyAnswers({ ...acme, taxNumber: "CZ99" }));
+    show(client, ["Parties.Companies.Read"]);
+    expect(await screen.findByRole("cell", { name: "CZ99" })).toBeTruthy();
+    const only = screen.getByRole("checkbox", { name: "Only shared tax numbers" });
+    fireEvent.click(only);
+    await waitFor(() => {
+      expect(calls.at(-1)?.options).toMatchObject({
+        filter: { status: "active", duplicateTaxNumber: "true" },
+      });
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    await waitFor(() => {
+      expect((calls.at(-1)?.options as { filter: object }).filter).toEqual({ status: "active" });
+    });
+  });
+});
+
+describe("a company of a natural person", () => {
+  it("is created with the person picked in the form, and a legal entity has no picker", async () => {
+    const { client, calls } = fakeClient({ ...companyAnswers(sole), "POST /api/v1/companies": () => sole });
+    show(client, all);
+    const dialog = await newCompanyDialog();
+    expect(within(dialog).queryByRole("combobox", { name: "This company is this person" })).toBeNull();
+    fireEvent.change(within(dialog).getByLabelText("Kind"), { target: { value: "naturalPerson" } });
+    await pick(dialog, "Mala Jana");
+    expect(calls.find((call) => call.path === "/api/v1/people")?.options).toMatchObject({
+      filter: { status: "active" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Create" }));
+    await waitFor(() => {
+      expect(sent(calls, "POST")[0]?.options).toMatchObject({ body: { personId: "p1" } });
+    });
+  });
+
+  it("does not send a person picked before the kind was changed", async () => {
+    const { client, calls } = fakeClient({ ...companyAnswers(sole), "POST /api/v1/companies": () => sole });
+    show(client, all);
+    const dialog = await newCompanyDialog();
+    fireEvent.change(within(dialog).getByLabelText("Kind"), { target: { value: "naturalPerson" } });
+    await pick(dialog, "Mala Jana");
+    fireEvent.change(within(dialog).getByLabelText("Kind"), { target: { value: "legalEntity" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Create" }));
+    await waitFor(() => {
+      expect(sent(calls, "POST").length).toBe(1);
+    });
+    expect(Object.keys((sent(calls, "POST")[0]?.options as { body: object }).body)).not.toContain("personId");
+  });
+
+  it("has no picker for who may not read people", async () => {
+    const { client } = fakeClient(companyAnswers(sole));
+    show(client, ["Parties.Companies.Read", "Parties.Companies.Create", "Parties.Companies.Update"]);
+    const dialog = await newCompanyDialog();
+    fireEvent.change(within(dialog).getByLabelText("Kind"), { target: { value: "naturalPerson" } });
+    expect(screen.queryByRole("combobox", { name: "This company is this person" })).toBeNull();
+  });
+
+  it("is linked and unlinked on its screen, which says what an erasure leaves", async () => {
+    let current: Record<string, unknown> = sole;
+    const { client, calls } = fakeClient({
+      ...companyAnswers(sole),
+      "GET /api/v1/companies/{companyId}": () => current,
+      "PATCH /api/v1/companies/{companyId}": (options) => {
+        current = { ...current, ...(options?.body as object), version: "v2" };
+        return current;
+      },
+    });
+    show(client, all);
+    await open(sole.name);
+    const note = /erasing a person will not erase this company/;
+    expect(await screen.findByText(note)).toBeTruthy();
+    await pick(document.body, "Mala Jana");
+    expect(screen.queryByText(note)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(sent(calls, "PATCH")[0]?.options).toMatchObject({
+        body: { personId: "p1" },
+        headers: { "If-Match": '"v1"' },
+      });
+    });
+    await waitFor(() => {
+      expect(screen.getByRole<HTMLButtonElement>("button", { name: "Save" }).disabled).toBe(true);
+    });
+    const box = screen.getByRole("combobox", { name: "This company is this person" });
+    fireEvent.change(box, { target: { value: "x" } });
+    fireEvent.click(await screen.findByRole("option", { name: "No person", hidden: true }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(sent(calls, "PATCH")[1]?.options).toMatchObject({
+        body: { personId: null },
+        headers: { "If-Match": '"v2"' },
+      });
+    });
+  });
+
+  it("cannot become a legal entity while a person is linked", async () => {
+    const { client, calls } = fakeClient(companyAnswers({ ...sole, personId: "p1" }));
+    show(client, all);
+    await open(sole.name);
+    fireEvent.change(screen.getByLabelText("Kind"), { target: { value: "legalEntity" } });
+    expect(screen.getByText(/Only a natural person company can be linked/)).toBeTruthy();
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Save" }).disabled).toBe(true);
+    expect(sent(calls, "PATCH").length).toBe(0);
+  });
+
+  it("names the company the person is already linked to", async () => {
+    const { client } = fakeClient({
+      ...companyAnswers(sole),
+      "POST /api/v1/companies": () => {
+        throw held("Parties.Company.PersonAlreadyLinked", "/personId");
+      },
+    });
+    show(client, all);
+    const dialog = await newCompanyDialog();
+    fireEvent.change(within(dialog).getByLabelText("Kind"), { target: { value: "naturalPerson" } });
+    await pick(dialog, "Mala Jana");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Create" }));
+    expect(await within(dialog).findByText("This person is already linked to Zeta.")).toBeTruthy();
+  });
+
+  it("is named on the person, and each erasure names the record erased with it", async () => {
+    const linked = { ...jana, linkedCompanyId: "c1" };
+    const { client } = fakeClient({
+      ...companyAnswers({ ...sole, personId: "p1" }),
+      "GET /api/v1/people": () => ({ items: [linked], nextCursor: null }),
+      "GET /api/v1/people/{personId}": () => linked,
+    });
+    show(client, all, <PeoplePage />);
+    fireEvent.click(await screen.findByRole("link", { name: "Mala Jana" }));
+    expect((await screen.findByRole("link", { name: sole.name })).getAttribute("href")).toBe("/companies/c1");
+    fireEvent.click(screen.getByRole("button", { name: "Erase" }));
+    expect(await screen.findByText(`The company ${sole.name} is erased too.`)).toBeTruthy();
+    expect(screen.getByText("Memberships of the person stay, without the position.")).toBeTruthy();
+    cleanup();
+
+    show(client, all);
+    await open(sole.name, "Actions");
+    fireEvent.click(await screen.findByRole("button", { name: "Erase" }));
+    expect(await screen.findByText(/The person Jana Mala is erased too\./)).toBeTruthy();
+  });
+
+  it("is not named on the person for who may not read companies", async () => {
+    const linked = { ...jana, linkedCompanyId: "c1" };
+    const { client, calls } = fakeClient({
+      "GET /api/v1/people": () => ({ items: [linked], nextCursor: null }),
+      "GET /api/v1/people/{personId}": () => linked,
+    });
+    show(client, ["Parties.People.Read", "Parties.Erase"], <PeoplePage />);
+    fireEvent.click(await screen.findByRole("link", { name: "Mala Jana" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Erase" }));
+    expect(await screen.findByText("The company of this person is erased too.")).toBeTruthy();
+    expect(calls.some((call) => call.path.startsWith("/api/v1/companies"))).toBe(false);
+  });
+});
+
+describe("the further numbers of a company", () => {
+  const vat = { id: "n1", type: "vat", value: "SK4455", country: "SK", label: null };
+  const company = { ...acme, numbers: [vat] };
+  const url = "/api/v1/companies/{companyId}/numbers";
+  const country = (): HTMLElement => screen.getByRole("combobox", { name: "Country" });
+
+  it("are added with the version and a key, with the fields their type has", async () => {
+    const { client, calls } = fakeClient({ ...companyAnswers(company), [`POST ${url}`]: () => company });
+    show(client, all);
+    await open("Acme", "Numbers");
+    expect(screen.getByRole("cell", { name: "SK4455" })).toBeTruthy();
+    expect(screen.queryByLabelText("Label")).toBeNull();
+    // What is required is said at the field, before anything is sent.
+    fireEvent.click(screen.getByRole("button", { name: "Add a number" }));
+    expect(screen.getByLabelText("Number").getAttribute("aria-invalid")).toBe("true");
+    expect(country().getAttribute("aria-invalid")).toBe("true");
+    expect(sent(calls, "POST").length).toBe(0);
+    fireEvent.change(country(), { target: { value: "DE" } });
+    fireEvent.change(screen.getByLabelText("Type"), { target: { value: "lei" } });
+    expect(screen.queryByRole("combobox", { name: "Country" })).toBeNull();
+    fireEvent.change(screen.getByLabelText("Number"), { target: { value: "LEI1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add a number" }));
+    await waitFor(() => {
+      expect(sent(calls, "POST").length).toBe(1);
+    });
+    const options = sent(calls, "POST")[0]?.options as {
+      body: object;
+      headers: Record<string, string>;
+    };
+    expect(options.body).toEqual({ type: "lei", value: "LEI1", country: null, label: null });
+    expect(options.headers["If-Match"]).toBe('"v1"');
+    expect(options.headers["Idempotency-Key"]).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.getByLabelText<HTMLInputElement>("Number").value).toBe("");
+    });
+    fireEvent.change(screen.getByLabelText("Type"), { target: { value: "other" } });
+    expect(screen.getByLabelText("Label")).toBeTruthy();
+  });
+
+  it("show a refusal at the field, with the company that has the number", async () => {
+    let code = "Parties.Company.NumberExists";
+    let pointer = "/value";
+    const { client } = fakeClient({
+      ...companyAnswers(company),
+      [`POST ${url}`]: () => {
+        throw held(code, pointer);
+      },
+    });
+    show(client, all);
+    await open("Acme", "Numbers");
+    fireEvent.change(country(), { target: { value: "DE" } });
+    fireEvent.change(screen.getByLabelText("Number"), { target: { value: "1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add a number" }));
+    expect(await screen.findByText("Zeta already has this number.")).toBeTruthy();
+    code = "Parties.Company.TaxNumberExists";
+    fireEvent.click(screen.getByRole("button", { name: "Add a number" }));
+    expect(await screen.findByText("Zeta already has this tax number.")).toBeTruthy();
+    code = "Parties.Company.NumberTypeExists";
+    pointer = "/type";
+    fireEvent.click(screen.getByRole("button", { name: "Add a number" }));
+    await waitFor(() => {
+      expect(screen.getByLabelText("Type").getAttribute("aria-invalid")).toBe("true");
+    });
+  });
+
+  it("are edited in place, sending what changed, and a refused change is stale with the input kept", async () => {
+    let refuse = true;
+    let current = company;
+    const { client, calls } = fakeClient({
+      ...companyAnswers(company),
+      "GET /api/v1/companies/{companyId}": () => current,
+      [`PATCH ${url}/{numberId}`]: () => {
+        if (refuse) {
+          refuse = false;
+          current = { ...company, version: "v2" };
+          throw problem(412, "Eolent.PreconditionFailed");
+        }
+        return current;
+      },
+    });
+    show(client, all);
+    await open("Acme", "Numbers");
+    fireEvent.click(screen.getByRole("button", { name: "Edit VAT registration SK4455" }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit the number", hidden: true });
+    expect(within(dialog).getByRole<HTMLButtonElement>("button", { name: "Save" }).disabled).toBe(true);
+    fireEvent.change(within(dialog).getByLabelText("Type"), { target: { value: "gln" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    fireEvent.click(await within(dialog).findByRole("button", { name: "Load the current version" }));
+    await waitFor(() => {
+      expect(calls.filter((call) => call.path === "/api/v1/companies/{companyId}").length).toBe(2);
+    });
+    expect(within(dialog).getByLabelText<HTMLSelectElement>("Type").value).toBe("gln");
+    await waitFor(() => {
+      fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+      expect(sent(calls, "PATCH").length).toBe(2);
+    });
+    expect(sent(calls, "PATCH")[1]?.options).toMatchObject({
+      path: { companyId: "c1", numberId: "n1" },
+      headers: { "If-Match": '"v2"' },
+    });
+    expect((sent(calls, "PATCH")[1]?.options as { body: object }).body).toEqual({
+      type: "gln",
+      country: null,
+    });
+  });
+
+  it("are removed after a question", async () => {
+    const { client, calls } = fakeClient({
+      ...companyAnswers(company),
+      [`DELETE ${url}/{numberId}`]: () => acme,
+    });
+    show(client, all);
+    await open("Acme", "Numbers");
+    fireEvent.click(screen.getByRole("button", { name: "Remove VAT registration SK4455" }));
+    const question = await screen.findByRole("dialog", { name: "Remove this number?", hidden: true });
+    expect(sent(calls, "DELETE").length).toBe(0);
+    fireEvent.click(within(question).getByRole("button", { name: "Remove" }));
+    await waitFor(() => {
+      expect(sent(calls, "DELETE")[0]?.options).toMatchObject({
+        path: { companyId: "c1", numberId: "n1" },
+        headers: { "If-Match": '"v1"' },
+      });
+    });
+  });
+
+  it("are only read by who may not change the company", async () => {
+    const { client } = fakeClient(companyAnswers(company));
+    show(client, ["Parties.Companies.Read"]);
+    await open("Acme", "Numbers");
+    expect(screen.getByRole("cell", { name: "SK4455" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Edit|Remove|Add a number/ })).toBeNull();
+  });
+});
+
+describe("editing an address", () => {
+  const address = {
+    id: "a1",
+    type: "postal",
+    line1: "Long 1",
+    line2: null,
+    city: "Brno",
+    postalCode: "60200",
+    region: null,
+    country: "CZ",
+    isPrimary: true,
+  };
+  const company = { ...acme, addresses: [address] };
+
+  it("changes the fields of that address, so it keeps its identifier", async () => {
+    const { client, calls } = fakeClient({
+      ...companyAnswers(company),
+      "PATCH /api/v1/companies/{companyId}/addresses/{addressId}": () => company,
+    });
+    show(client, all);
+    await open("Acme", "Addresses");
+    fireEvent.click(screen.getByRole("button", { name: "Edit the address Long 1, 60200, Brno, CZ" }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit the address", hidden: true });
+    fireEvent.change(within(dialog).getByLabelText("City"), { target: { value: "Praha" } });
+    fireEvent.change(within(dialog).getByLabelText("Postal code"), { target: { value: "" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(sent(calls, "PATCH").length).toBe(1);
+    });
+    expect(sent(calls, "PATCH")[0]?.options).toMatchObject({
+      path: { companyId: "c1", addressId: "a1" },
+      headers: { "If-Match": '"v1"' },
+    });
+    expect((sent(calls, "PATCH")[0]?.options as { body: object }).body).toEqual({
+      city: "Praha",
+      postalCode: null,
+    });
+    expect(sent(calls, "POST").length + sent(calls, "DELETE").length).toBe(0);
+  });
+});
+
+describe("a new membership", () => {
+  it("offers active people only, so an erased person gets no position", async () => {
+    const { client, calls } = fakeClient({
+      ...companyAnswers(acme),
+      "GET /api/v1/memberships": () => ({ items: [], nextCursor: null }),
+      "GET /api/v1/relationship-names": () => ({ items: [] }),
+    });
+    show(client, ["Parties.Memberships.Read", "Parties.Memberships.Create"], <MembershipsPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "New membership" }));
+    await waitFor(() => {
+      expect(
+        calls.filter((call) => call.path === "/api/v1/people").map((call) => call.options?.filter),
+      ).toContainEqual({ status: "active" });
+    });
   });
 });

@@ -11,7 +11,7 @@ export interface CompanySectionProps {
 
 /** A tab of the company screen that another module brings, for example the party checks. */
 export interface CompanySection {
-  /** The id of the tab; prefix it with the module's name. A section with the id of a built-in tab (`details`, `addresses`, `hierarchy`, `actions`) or of an earlier section is left out. */
+  /** The id of the tab; prefix it with the module's name. A section with the id of a built-in tab (`details`, `addresses`, `numbers`, `hierarchy`, `actions`) or of an earlier section is left out. */
   readonly id: string;
   /** The message key of the tab's title; the module that brings the section registers its texts. */
   readonly label: string;
@@ -21,7 +21,7 @@ export interface CompanySection {
 }
 
 // The screen's own tabs: a section cannot take their place.
-const builtIn = ["details", "addresses", "hierarchy", "actions"];
+const builtIn = ["details", "addresses", "numbers", "hierarchy", "actions"];
 
 const SectionsContext = createContext<readonly CompanySection[]>([]);
 

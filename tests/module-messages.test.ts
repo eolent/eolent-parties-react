@@ -19,6 +19,13 @@ const modules = [
       "addressType.postal",
       "addressType.delivery",
       "addressType.other",
+      "numberType.vat",
+      "numberType.tax",
+      "numberType.eori",
+      "numberType.lei",
+      "numberType.gln",
+      "numberType.dataBox",
+      "numberType.other",
     ],
   },
 ] as const;
