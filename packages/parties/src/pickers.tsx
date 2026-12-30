@@ -14,6 +14,8 @@ interface PickerProps {
   /** The text of the "none" option, for a filter; a form that needs a choice leaves it out. */
   readonly emptyLabel?: string;
   readonly error?: string | undefined;
+  /** Offers active records only, for a choice that makes a new reference (PRD D1); a chosen record still shows its name. */
+  readonly activeOnly?: boolean;
 }
 
 /** A picker of a company for any number of companies (the backend searches by name, number and e-mail, and says when more match). */
@@ -66,7 +68,7 @@ export function PersonPicker(props: PickerProps): ReactNode {
     async (query: string, signal: AbortSignal) => {
       const page = await client.get("/api/v1/people", {
         query: { limit: 25, ...(query === "" ? {} : { q: query }) },
-        filter: { status: "active,deactivated" },
+        filter: { status: props.activeOnly === true ? "active" : "active,deactivated" },
         signal,
       });
       return {
@@ -77,7 +79,7 @@ export function PersonPicker(props: PickerProps): ReactNode {
         more: page.nextCursor !== null,
       };
     },
-    [client],
+    [client, props.activeOnly],
   );
   const read = useCallback(
     async (id: string, signal: AbortSignal) => {

@@ -22,6 +22,7 @@ import {
   ActionRow,
   Badge,
   Button,
+  Choice,
   DataGrid,
   Dialog,
   EmptyState,
@@ -47,7 +48,12 @@ import { useClient } from "./client.tsx";
 import { statusFilter, useGridLabels } from "./grid.ts";
 import { Hierarchy } from "./hierarchy.tsx";
 import { useCompanySections } from "./sections.tsx";
-import { Fields, FormActions, StaleNotice, createBody, patchBody, valuesOf } from "@eolent/shell/forms";
+import { useHolder, usePersonName } from "./holder.tsx";
+import type { Named } from "./holder.tsx";
+import { Numbers } from "./numbers.tsx";
+import { PersonPicker } from "./pickers.tsx";
+import { Stale } from "./stale.tsx";
+import { Fields, FormActions, createBody, patchBody, valuesOf } from "@eolent/shell/forms";
 import type { FieldSpec, Values } from "@eolent/shell/forms";
 import { asAddressBody, asCompanyBody } from "./types.ts";
 import type { CompanyResponse } from "./types.ts";
@@ -63,6 +69,8 @@ const names = [
   "language",
   "note",
 ] as const;
+// The link to a person (C4, C7) has a picker of its own, not a field of the specs.
+const linkedNames = [...names, "personId"] as const;
 
 function useCompanySpecs(): readonly FieldSpec[] {
   const t = useT();
@@ -125,7 +133,7 @@ function useAddressSpecs(): readonly FieldSpec[] {
 type CompaniesPath = "/api/v1/companies";
 // What the list declares (x-eolent-sortable and x-eolent-filterable); the search `q` is the list's own parameter and stays in the toolbar.
 const sortable: readonly PartiesSortableProperties[CompaniesPath][] = ["createdAt"];
-const filterable: readonly PartiesFilterableProperties[CompaniesPath][] = ["status"];
+const filterable: readonly PartiesFilterableProperties[CompaniesPath][] = ["status", "duplicateTaxNumber"];
 
 /** The companies of the tenant: a searchable list with a state filter, the form of a new company, and the detail of the selected one. */
 export function CompaniesPage(): ReactNode {
@@ -143,6 +151,7 @@ export function CompaniesPage(): ReactNode {
   });
   // Nothing chosen is the active ones: the status is always sent.
   const status = grid.apiFilter.status ?? "active";
+  const duplicates = grid.apiFilter.duplicateTaxNumber === "true";
   const filtered = q.trim() !== "" || grid.filtered;
   const date = useDate();
   // The open company is in the address (`/companies/<id>`): it can be linked, reloaded and left with Back.
@@ -160,7 +169,7 @@ export function CompaniesPage(): ReactNode {
           ...(q.trim() === "" ? {} : { q: q.trim() }),
         },
         sort: grid.apiSort,
-        filter: { status },
+        filter: { status, ...(duplicates ? { duplicateTaxNumber: "true" } : {}) },
         signal,
       }),
     [client, q, grid.key],
@@ -193,6 +202,7 @@ export function CompaniesPage(): ReactNode {
         header: t("parties.field.registrationNumber"),
         cell: (company) => company.registrationNumber ?? "",
       },
+      { id: "taxNumber", header: t("parties.field.taxNumber"), cell: (company) => company.taxNumber ?? "" },
       { id: "country", header: t("parties.field.country"), cell: (company) => company.country ?? "" },
       {
         id: "status",
@@ -232,6 +242,7 @@ export function CompaniesPage(): ReactNode {
               id={selected}
               culture={culture}
               onChanged={list.reload}
+              onOpen={setSelected}
               onClose={() => {
                 setSelected(undefined);
               }}
@@ -245,6 +256,10 @@ export function CompaniesPage(): ReactNode {
             }}
           >
             <NewCompany
+              onOpen={(id) => {
+                setCreating(false);
+                setSelected(id);
+              }}
               onCreated={(id) => {
                 setCreating(false);
                 setSelected(id);
@@ -268,6 +283,15 @@ export function CompaniesPage(): ReactNode {
             setSearch({ q: event.target.value });
           }}
         />
+        <Text as="div" size="base">
+          <Choice
+            label={t("parties.filter.duplicateTaxNumber")}
+            checked={duplicates}
+            onChange={(event) => {
+              grid.onFiltersChange({ duplicateTaxNumber: event.target.checked ? "true" : "" });
+            }}
+          />
+        </Text>
         {filtered ? (
           <Button
             variant="ghost"
@@ -337,7 +361,79 @@ export function StatusBadge(props: { readonly status: string; readonly erased: b
   );
 }
 
+/** "This company is this person" (C7): for who may read people, on a company of a natural person; a linked company of another kind shows why it is refused. */
+function PersonLink(props: {
+  readonly id: string;
+  readonly kind: string;
+  readonly personId: string;
+  readonly disabled: boolean;
+  readonly error: string | undefined;
+  readonly onChange: (id: string) => void;
+}): ReactNode {
+  const t = useT();
+  const mayReadPeople = usePermission("Parties.People.Read");
+  const natural = props.kind === "naturalPerson";
+  return !natural && props.personId === "" ? null : (
+    <Stack gap="sm">
+      {mayReadPeople ? (
+        <PersonPicker
+          id={props.id}
+          label={t("parties.field.linkedPerson")}
+          emptyLabel={t("parties.filter.noPerson")}
+          activeOnly
+          value={props.personId}
+          onChange={props.onChange}
+          disabled={props.disabled}
+          error={props.error}
+        />
+      ) : null}
+      {natural ? null : <Text size="base">{t("parties.company.kindLinked")}</Text>}
+    </Stack>
+  );
+}
+
+/** The refusals of a company form that name another company: the number it has, or the person it is linked to. */
+function useCompanyRefusals(change: {
+  readonly problem: Parameters<typeof useHolder>[0];
+  readonly fields: Readonly<Record<string, string>>;
+}): {
+  readonly errors: Readonly<Record<string, string>>;
+  readonly holders: readonly Named[];
+} {
+  const t = useT();
+  const tax = useHolder(change.problem, "Parties.Company.TaxNumberExists");
+  const person = useHolder(change.problem, "Parties.Company.PersonAlreadyLinked");
+  return {
+    errors: {
+      ...change.fields,
+      ...(tax === undefined ? {} : { taxNumber: t("parties.company.taxNumberHeld", { name: tax.name }) }),
+      ...(person === undefined ? {} : { personId: t("parties.company.personHeld", { name: person.name }) }),
+    },
+    holders: [tax, person].filter((holder) => holder !== undefined),
+  };
+}
+
+function Holders(props: {
+  readonly holders: readonly Named[];
+  readonly onOpen: (id: string) => void;
+}): ReactNode {
+  const t = useT();
+  return props.holders.map((holder) => (
+    <RecordLink
+      key={holder.id}
+      base="/companies"
+      id={holder.id}
+      onSelect={() => {
+        props.onOpen(holder.id);
+      }}
+    >
+      {t("parties.company.openHolder", { name: holder.name })}
+    </RecordLink>
+  ));
+}
+
 function NewCompany(props: {
+  readonly onOpen: (id: string) => void;
   readonly onCreated: (id: string) => void;
   readonly onCancel: () => void;
 }): ReactNode {
@@ -346,6 +442,9 @@ function NewCompany(props: {
   const specs = useCompanySpecs();
   const change = useChange();
   const [values, setValues] = useState<Values>({ kind: "legalEntity" });
+  const refusals = useCompanyRefusals(change);
+  // A person picked before the kind was changed away from a natural person is not sent.
+  const linked = values.kind === "naturalPerson" && (values.personId ?? "") !== "";
   return (
     <form
       noValidate
@@ -355,7 +454,7 @@ function NewCompany(props: {
           .run(
             (key) =>
               client.post("/api/v1/companies", {
-                body: asCompanyBody(createBody(values, names)),
+                body: asCompanyBody(createBody(values, linked ? linkedNames : names)),
                 headers: { "Idempotency-Key": key },
               }),
             { create: true },
@@ -372,12 +471,23 @@ function NewCompany(props: {
           prefix="new-company"
           specs={specs}
           values={values}
-          errors={change.fields}
+          errors={refusals.errors}
           disabled={change.pending}
           onChange={(name, value) => {
             setValues((previous) => ({ ...previous, [name]: value }));
           }}
         />
+        <PersonLink
+          id="new-company-personId"
+          kind={values.kind ?? ""}
+          personId={linked ? (values.personId ?? "") : ""}
+          disabled={change.pending}
+          error={refusals.errors.personId}
+          onChange={(personId) => {
+            setValues((previous) => ({ ...previous, personId }));
+          }}
+        />
+        <Holders holders={refusals.holders} onOpen={props.onOpen} />
         {change.problem === undefined ? null : <ProblemAlert problem={change.problem} />}
         <FormActions>
           <Button variant="outline" onClick={props.onCancel}>
@@ -396,6 +506,7 @@ function CompanyDetail(props: {
   readonly id: string;
   readonly culture: string;
   readonly onChanged: () => void;
+  readonly onOpen: (id: string) => void;
   readonly onClose: () => void;
 }): ReactNode {
   const t = useT();
@@ -439,13 +550,19 @@ function CompanyDetail(props: {
         tabs={[
           { id: "details", label: t("parties.tab.details") },
           { id: "addresses", label: t("parties.tab.addresses") },
+          { id: "numbers", label: t("parties.tab.numbers") },
           ...(mayReadMemberships ? [{ id: "hierarchy", label: t("parties.tab.hierarchy") }] : []),
           ...sections.map(({ id, label }) => ({ id, label: t(label) })),
           { id: "actions", label: t("parties.tab.actions") },
         ]}
       >
-        {tab === "details" ? <CompanyForm company={company} onSaved={done} onReload={reload} /> : null}
-        {tab === "addresses" ? <Addresses company={company} onChanged={done} /> : null}
+        {tab === "details" ? (
+          <CompanyForm company={company} onSaved={done} onReload={reload} onOpen={props.onOpen} />
+        ) : null}
+        {tab === "addresses" ? <Addresses company={company} onChanged={done} onReload={reload} /> : null}
+        {tab === "numbers" ? (
+          <Numbers company={company} onChanged={done} onReload={reload} onOpen={props.onOpen} />
+        ) : null}
         {tab === "hierarchy" && mayReadMemberships ? <Hierarchy companyId={company.id} /> : null}
         {section === undefined ? null : (
           <section.component companyId={company.id} version={company.version} />
@@ -460,25 +577,30 @@ function CompanyForm(props: {
   readonly company: CompanyResponse;
   readonly onSaved: () => void;
   readonly onReload: () => void;
+  readonly onOpen: (id: string) => void;
 }): ReactNode {
   const t = useT();
   const client = useClient();
   const specs = useCompanySpecs();
   const change = useChange();
-  const original = valuesOf(props.company, names);
+  const original = valuesOf(props.company, linkedNames);
   // What the user typed, field by field; every other field shows the loaded record, so a reload brings in what someone else changed in a field this user left alone.
   const [edits, setEdits] = useState<Values>({});
   const values: Values = { ...original, ...edits };
   const allowed = usePermission("Parties.Companies.Update");
-  const body = patchBody(values, original, names);
+  const body = patchBody(values, original, linkedNames);
   const unchanged = Object.keys(body).length === 0;
+  const refusals = useCompanyRefusals(change);
+  const personId = values.personId ?? "";
+  // Only a company of a natural person is linked to a person (C4): the screen says so before the backend refuses.
+  const unlinkable = values.kind !== "naturalPerson" && personId !== "";
   useUnsavedChanges(!unchanged);
   return (
     <form
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        if (!allowed) {
+        if (!allowed || unlinkable) {
           return;
         }
         void change
@@ -503,8 +625,101 @@ function CompanyForm(props: {
           columns={2}
           specs={specs}
           values={values}
-          errors={change.fields}
+          errors={refusals.errors}
           disabled={change.pending || !allowed || props.company.isErased}
+          onChange={(name, value) => {
+            setEdits((previous) => ({ ...previous, [name]: value }));
+          }}
+        />
+        <PersonLink
+          id="company-personId"
+          kind={values.kind ?? ""}
+          personId={personId}
+          disabled={change.pending || !allowed || props.company.isErased}
+          error={refusals.errors.personId}
+          onChange={(id) => {
+            setEdits((previous) => ({ ...previous, personId: id }));
+          }}
+        />
+        {values.kind === "naturalPerson" && personId === "" && !props.company.isErased ? (
+          <Text size="base" tone="muted">
+            {t("parties.company.noPerson")}
+          </Text>
+        ) : null}
+        <Holders holders={refusals.holders} onOpen={props.onOpen} />
+        <Stale
+          stale={change.stale}
+          onReload={() => {
+            change.clear();
+            props.onReload();
+          }}
+        />
+        {change.problem === undefined || change.stale ? null : <ProblemAlert problem={change.problem} />}
+        <Allowed permission="Parties.Companies.Update">
+          <Stack direction="horizontal" justify="end">
+            <Button
+              type="submit"
+              disabled={change.pending || unchanged || unlinkable || props.company.isErased}
+            >
+              {t("parties.save")}
+            </Button>
+          </Stack>
+        </Allowed>
+      </Stack>
+    </form>
+  );
+}
+
+const oneLine = (address: CompanyResponse["addresses"][number]): string =>
+  [address.line1, address.line2, address.postalCode, address.city, address.country]
+    .filter((part) => part !== null && part !== "")
+    .join(", ");
+
+/** The change of an address in place: it keeps its identifier and so its age (C2, C9). */
+function EditAddress(props: {
+  readonly company: CompanyResponse;
+  readonly address: CompanyResponse["addresses"][number];
+  readonly onSaved: () => void;
+  readonly onReload: () => void;
+  readonly onCancel: () => void;
+}): ReactNode {
+  const t = useT();
+  const client = useClient();
+  const specs = useAddressSpecs();
+  const change = useChange();
+  const original = valuesOf(props.address, addressNames);
+  const [edits, setEdits] = useState<Values>({});
+  const values: Values = { ...original, ...edits };
+  const body = patchBody(values, original, addressNames);
+  const unchanged = Object.keys(body).length === 0;
+  useUnsavedChanges(!unchanged);
+  return (
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        void change
+          .run(() =>
+            client.patch("/api/v1/companies/{companyId}/addresses/{addressId}", {
+              path: { companyId: props.company.id, addressId: props.address.id },
+              body,
+              headers: { "If-Match": ifMatch(props.company) },
+            }),
+          )
+          .then((saved) => {
+            if (saved !== undefined) {
+              props.onSaved();
+            }
+          });
+      }}
+    >
+      <Stack>
+        <Fields
+          prefix="edit-address"
+          specs={specs}
+          values={values}
+          errors={change.fields}
+          disabled={change.pending}
           onChange={(name, value) => {
             setEdits((previous) => ({ ...previous, [name]: value }));
           }}
@@ -517,33 +732,24 @@ function CompanyForm(props: {
           }}
         />
         {change.problem === undefined || change.stale ? null : <ProblemAlert problem={change.problem} />}
-        <Allowed permission="Parties.Companies.Update">
-          <Stack direction="horizontal" justify="end">
-            <Button type="submit" disabled={change.pending || unchanged || props.company.isErased}>
-              {t("parties.save")}
-            </Button>
-          </Stack>
-        </Allowed>
+        <FormActions>
+          <Button variant="outline" onClick={props.onCancel}>
+            {t("parties.cancel")}
+          </Button>
+          <Button type="submit" disabled={change.pending || unchanged}>
+            {t("parties.save")}
+          </Button>
+        </FormActions>
       </Stack>
     </form>
   );
 }
 
-/** The notice of a refused change (`412`) with the texts of this module. */
-export function Stale(props: { readonly stale: boolean; readonly onReload: () => void }): ReactNode {
-  const t = useT();
-  return (
-    <StaleNotice
-      stale={props.stale}
-      onReload={props.onReload}
-      title={t("parties.stale.title")}
-      detail={t("parties.stale.detail")}
-      reloadLabel={t("parties.stale.reload")}
-    />
-  );
-}
-
-function Addresses(props: { readonly company: CompanyResponse; readonly onChanged: () => void }): ReactNode {
+function Addresses(props: {
+  readonly company: CompanyResponse;
+  readonly onChanged: () => void;
+  readonly onReload: () => void;
+}): ReactNode {
   const t = useT();
   const client = useClient();
   const specs = useAddressSpecs();
@@ -551,6 +757,8 @@ function Addresses(props: { readonly company: CompanyResponse; readonly onChange
   const [ask, asking] = useAsk();
   const [values, setValues] = useState<Values>({ type: "postal" });
   const { company } = props;
+  const [editing, setEditing] = useState<string | undefined>(undefined);
+  const edited = company.addresses.find((address) => address.id === editing);
   const run = (call: () => Promise<unknown>): void => {
     void change.run(call).then((result) => {
       if (result !== undefined) {
@@ -574,14 +782,21 @@ function Addresses(props: { readonly company: CompanyResponse; readonly onChange
           {company.addresses.map((address) => (
             <TableRow key={address.id}>
               <TableCell>{t(`parties.addressType.${address.type}`)}</TableCell>
-              <TableCell>
-                {[address.line1, address.line2, address.postalCode, address.city, address.country]
-                  .filter((part) => part !== null && part !== "")
-                  .join(", ")}
-              </TableCell>
+              <TableCell>{oneLine(address)}</TableCell>
               <TableCell>{address.isPrimary ? <Badge>{t("parties.field.primary")}</Badge> : null}</TableCell>
               <TableCell actions>
                 <Allowed permission="Parties.Companies.Update">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    aria-label={t("parties.address.editNamed", { address: oneLine(address) })}
+                    disabled={change.pending || company.isErased}
+                    onClick={() => {
+                      setEditing(address.id);
+                    }}
+                  >
+                    {t("parties.edit")}
+                  </Button>
                   {address.isPrimary ? null : (
                     <Button
                       size="sm"
@@ -679,6 +894,29 @@ function Addresses(props: { readonly company: CompanyResponse; readonly onChange
           </Stack>
         </form>
       </Allowed>
+      <Dialog
+        open={edited !== undefined}
+        title={t("parties.address.edit")}
+        onClose={() => {
+          setEditing(undefined);
+        }}
+      >
+        {edited === undefined ? null : (
+          <EditAddress
+            key={edited.id}
+            company={company}
+            address={edited}
+            onSaved={() => {
+              setEditing(undefined);
+              props.onChanged();
+            }}
+            onReload={props.onReload}
+            onCancel={() => {
+              setEditing(undefined);
+            }}
+          />
+        )}
+      </Dialog>
     </Stack>
   );
 }
@@ -694,6 +932,7 @@ function CompanyActions(props: {
   const [erasing, setErasing] = useState(false);
   const [confirm, setConfirm] = useState("");
   const { company } = props;
+  const person = usePersonName(erasing ? (company.personId ?? "") : "");
   const finish = (result: unknown): void => {
     if (result !== undefined) {
       setErasing(false);
@@ -800,6 +1039,14 @@ function CompanyActions(props: {
         >
           <Stack>
             <Text size="base">{t("parties.erase.warning", { name: company.name })}</Text>
+            {company.personId === null ? null : (
+              <Text size="base">
+                {person === undefined
+                  ? t("parties.erase.alsoPersonUnnamed")
+                  : t("parties.erase.alsoPerson", { name: person.name })}{" "}
+                {t("parties.erase.positions")}
+              </Text>
+            )}
             <Input
               aria-label={t("parties.erase.confirmLabel")}
               value={confirm}

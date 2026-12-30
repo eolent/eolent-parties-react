@@ -29,7 +29,7 @@ import type { FieldSpec, Values } from "@eolent/shell/forms";
 import { asMembershipBody } from "./types.ts";
 import type { MembershipResponse } from "./types.ts";
 import type { Problem } from "@eolent/api-client";
-import { Stale } from "./companies.tsx";
+import { Stale } from "./stale.tsx";
 
 type MembershipsPath = "/api/v1/memberships";
 // What the list declares (x-eolent-sortable and x-eolent-filterable). The company, the person and the whole history are filters too, and they stay in the toolbar: a company and a person are chosen from a list, not typed.
@@ -347,6 +347,7 @@ function NewMembership(props: {
         />
         <PersonPicker
           id="membership-personId"
+          activeOnly
           label={t("parties.field.person")}
           value={values.personId ?? ""}
           error={change.fields.personId}

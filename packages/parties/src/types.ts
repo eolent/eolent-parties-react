@@ -6,6 +6,8 @@ type JsonBody<Op> = Op extends { responses: { 200: { content: { "application/jso
 
 /** A company as the API shows it (`GET /api/v1/companies/{companyId}`). */
 export type CompanyResponse = JsonBody<PartiesPaths["/api/v1/companies/{companyId}"]["get"]>;
+/** A further registration number of a company. */
+export type CompanyNumber = CompanyResponse["numbers"][number];
 /** A person as the API shows it. */
 export type PersonResponse = JsonBody<PartiesPaths["/api/v1/people/{personId}"]["get"]>;
 /** A membership as the API shows it. */
@@ -21,6 +23,8 @@ type JsonRequest<Op> = Op extends { requestBody: { content: { "application/json"
 export type CreateCompanyBody = JsonRequest<PartiesPaths["/api/v1/companies"]["post"]>;
 /** The body of an address create. */
 export type CreateAddressBody = JsonRequest<PartiesPaths["/api/v1/companies/{companyId}/addresses"]["post"]>;
+/** The body of a further number create. */
+export type CreateNumberBody = JsonRequest<PartiesPaths["/api/v1/companies/{companyId}/numbers"]["post"]>;
 /** The body of a person create. */
 export type CreatePersonBody = JsonRequest<PartiesPaths["/api/v1/people"]["post"]>;
 /** The body of a membership create. */
@@ -33,6 +37,8 @@ type Fields = Record<string, string | null>;
 export const asCompanyBody = (fields: Fields): CreateCompanyBody => fields as unknown as CreateCompanyBody;
 /** The create body of an address from the fields of a form. */
 export const asAddressBody = (fields: Fields): CreateAddressBody => fields as unknown as CreateAddressBody;
+/** The create body of a further number from the fields of a form. */
+export const asNumberBody = (fields: Fields): CreateNumberBody => fields as unknown as CreateNumberBody;
 /** The create body of a person from the fields of a form. */
 export const asPersonBody = (fields: Fields): CreatePersonBody => fields as unknown as CreatePersonBody;
 /** The create body of a membership from the fields of a form. */
