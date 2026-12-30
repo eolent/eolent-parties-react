@@ -7,10 +7,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The companies of the current tenant: the active ones, or with filter[status]=deactivated or filter[status]=active,deactivated; q searches by name, registration number, tax number and e-mail. */
+        /** The companies of the current tenant: the active ones, or with filter[status]=deactivated or filter[status]=active,deactivated; q searches by name, registration number, tax number (with or without its country prefix), further numbers and e-mail; filter[duplicateTaxNumber]=true keeps the companies whose tax number another company has. */
         get: operations["partiesCompaniesList"];
         put?: never;
-        /** Create a company. */
+        /** Create a company. A company of kind naturalPerson can name its person with personId, which needs Parties.People.Read too. */
         post: operations["partiesCompaniesCreate"];
         delete?: never;
         options?: never;
@@ -32,7 +32,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Change a company (JSON Merge Patch). */
+        /** Change a company (JSON Merge Patch). Setting personId needs Parties.People.Read too. */
         patch: operations["partiesCompaniesUpdate"];
         trace?: never;
     };
@@ -97,7 +97,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Erase a company for a data-protection request: its personal facts become placeholders, its addresses and legacy identifier are removed, the id stays. A company of kind naturalPerson is erased together with its person. Cannot be undone. */
+        /** Erase a company for a data-protection request: its personal facts become placeholders, its addresses, further numbers and legacy identifier are removed, the id stays. A company of kind naturalPerson is erased together with its person. Cannot be undone. */
         post: operations["partiesCompaniesErase"];
         delete?: never;
         options?: never;
@@ -120,6 +120,41 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/{companyId}/numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a further registration number to a company (vat, tax, eori, lei, gln, dataBox or other). Answers with the company. */
+        post: operations["partiesCompanyNumbersCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/{companyId}/numbers/{numberId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a further registration number. Answers with the company. */
+        delete: operations["partiesCompanyNumbersDelete"];
+        options?: never;
+        head?: never;
+        /** Change a further registration number (JSON Merge Patch). Answers with the company. */
+        patch: operations["partiesCompanyNumbersUpdate"];
         trace?: never;
     };
     "/api/v1/companies/{companyId}/reactivate": {
@@ -305,7 +340,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Erase a person for a data-protection request: their personal facts become placeholders and their legacy identifier is removed, the id and the memberships stay. The company of kind naturalPerson that is the same human is erased too. Cannot be undone. */
+        /** Erase a person for a data-protection request: their personal facts become placeholders and their legacy identifier is removed, the id and the memberships stay, without their position. The company of kind naturalPerson that is the same human is erased too. Cannot be undone. */
         post: operations["partiesPeopleErase"];
         delete?: never;
         options?: never;
@@ -458,7 +493,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The companies of the current tenant: the active ones, or with filter[status]=deactivated or filter[status]=active,deactivated; q searches by name, registration number, tax number and e-mail. */
+            /** @description The companies of the current tenant: the active ones, or with filter[status]=deactivated or filter[status]=active,deactivated; q searches by name, registration number, tax number (with or without its country prefix), further numbers and e-mail; filter[duplicateTaxNumber]=true keeps the companies whose tax number another company has. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -496,6 +531,16 @@ export interface operations {
                             createdAt: string;
                             /** Format: date-time */
                             updatedAt: string;
+                            /** Format: uuid */
+                            personId: string | null;
+                            numbers: {
+                                /** Format: uuid */
+                                id: string;
+                                type: string;
+                                value: string;
+                                country: string | null;
+                                label: string | null;
+                            }[];
                         }[];
                         nextCursor: string | null;
                         /** @default null */
@@ -561,11 +606,16 @@ export interface operations {
                     language?: string | null;
                     /** @default null */
                     note?: string | null;
+                    /**
+                     * Format: uuid
+                     * @default null
+                     */
+                    personId?: string | null;
                 };
             };
         };
         responses: {
-            /** @description Create a company. */
+            /** @description Create a company. A company of kind naturalPerson can name its person with personId, which needs Parties.People.Read too. */
             201: {
                 headers: {
                     /** @description The strong entity tag of the resource: its version in double quotes. */
@@ -604,6 +654,16 @@ export interface operations {
                         createdAt: string;
                         /** Format: date-time */
                         updatedAt: string;
+                        /** Format: uuid */
+                        personId: string | null;
+                        numbers: {
+                            /** Format: uuid */
+                            id: string;
+                            type: string;
+                            value: string;
+                            country: string | null;
+                            label: string | null;
+                        }[];
                     };
                 };
             };
@@ -704,6 +764,16 @@ export interface operations {
                         createdAt: string;
                         /** Format: date-time */
                         updatedAt: string;
+                        /** Format: uuid */
+                        personId: string | null;
+                        numbers: {
+                            /** Format: uuid */
+                            id: string;
+                            type: string;
+                            value: string;
+                            country: string | null;
+                            label: string | null;
+                        }[];
                     };
                 };
             };
@@ -769,6 +839,8 @@ export interface operations {
                     phone?: string | null;
                     language?: string | null;
                     note?: string | null;
+                    /** Format: uuid */
+                    personId?: string | null;
                 };
                 "application/json": {
                     name?: string | null;
@@ -780,11 +852,13 @@ export interface operations {
                     phone?: string | null;
                     language?: string | null;
                     note?: string | null;
+                    /** Format: uuid */
+                    personId?: string | null;
                 };
             };
         };
         responses: {
-            /** @description Change a company (JSON Merge Patch). */
+            /** @description Change a company (JSON Merge Patch). Setting personId needs Parties.People.Read too. */
             200: {
                 headers: {
                     /** @description The strong entity tag of the resource: its version in double quotes. */
@@ -823,6 +897,16 @@ export interface operations {
                         createdAt: string;
                         /** Format: date-time */
                         updatedAt: string;
+                        /** Format: uuid */
+                        personId: string | null;
+                        numbers: {
+                            /** Format: uuid */
+                            id: string;
+                            type: string;
+                            value: string;
+                            country: string | null;
+                            label: string | null;
+                        }[];
                     };
                 };
             };
@@ -951,6 +1035,16 @@ export interface operations {
                         createdAt: string;
                         /** Format: date-time */
                         updatedAt: string;
+                        /** Format: uuid */
+                        personId: string | null;
+                        numbers: {
+                            /** Format: uuid */
+                            id: string;
+                            type: string;
+                            value: string;
+                            country: string | null;
+                            label: string | null;
+                        }[];
                     };
                 };
             };
@@ -1082,6 +1176,16 @@ export interface operations {
                         createdAt: string;
                         /** Format: date-time */
                         updatedAt: string;
+                        /** Format: uuid */
+                        personId: string | null;
+                        numbers: {
+                            /** Format: uuid */
+                            id: string;
+                            type: string;
+                            value: string;
+                            country: string | null;
+                            label: string | null;
+                        }[];
                     };
                 };
             };
@@ -1218,6 +1322,16 @@ export interface operations {
                         createdAt: string;
                         /** Format: date-time */
                         updatedAt: string;
+                        /** Format: uuid */
+                        personId: string | null;
+                        numbers: {
+                            /** Format: uuid */
+                            id: string;
+                            type: string;
+                            value: string;
+                            country: string | null;
+                            label: string | null;
+                        }[];
                     };
                 };
             };
@@ -1330,6 +1444,16 @@ export interface operations {
                         createdAt: string;
                         /** Format: date-time */
                         updatedAt: string;
+                        /** Format: uuid */
+                        personId: string | null;
+                        numbers: {
+                            /** Format: uuid */
+                            id: string;
+                            type: string;
+                            value: string;
+                            country: string | null;
+                            label: string | null;
+                        }[];
                     };
                 };
             };
@@ -1405,7 +1529,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Erase a company for a data-protection request: its personal facts become placeholders, its addresses and legacy identifier are removed, the id stays. A company of kind naturalPerson is erased together with its person. Cannot be undone. */
+            /** @description Erase a company for a data-protection request: its personal facts become placeholders, its addresses, further numbers and legacy identifier are removed, the id stays. A company of kind naturalPerson is erased together with its person. Cannot be undone. */
             200: {
                 headers: {
                     /** @description The strong entity tag of the resource: its version in double quotes. */
@@ -1444,6 +1568,16 @@ export interface operations {
                         createdAt: string;
                         /** Format: date-time */
                         updatedAt: string;
+                        /** Format: uuid */
+                        personId: string | null;
+                        numbers: {
+                            /** Format: uuid */
+                            id: string;
+                            type: string;
+                            value: string;
+                            country: string | null;
+                            label: string | null;
+                        }[];
                     };
                 };
             };
@@ -1606,6 +1740,420 @@ export interface operations {
             };
         };
     };
+    partiesCompanyNumbersCreate: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A key chosen by the client for this request: a repeated request with the same key and body returns the original response, the same key with another body is refused with 422. */
+                "Idempotency-Key"?: string;
+                /** @description The version of the resource this change is based on, as a strong entity tag: the ETag of the resource. */
+                "If-Match": string;
+            };
+            path: {
+                companyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    type: string | null;
+                    value: string | null;
+                    /** @default null */
+                    country?: string | null;
+                    /** @default null */
+                    label?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Add a further registration number to a company (vat, tax, eori, lei, gln, dataBox or other). Answers with the company. */
+            201: {
+                headers: {
+                    /** @description The strong entity tag of the resource: its version in double quotes. */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        kind: string;
+                        registrationNumber: string | null;
+                        taxNumber: string | null;
+                        country: string | null;
+                        email: string | null;
+                        phone: string | null;
+                        language: string | null;
+                        note: string | null;
+                        status: string;
+                        isErased: boolean;
+                        addresses: {
+                            /** Format: uuid */
+                            id: string;
+                            type: string;
+                            line1: string;
+                            line2: string | null;
+                            city: string;
+                            postalCode: string | null;
+                            region: string | null;
+                            country: string;
+                            isPrimary: boolean;
+                        }[];
+                        version: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        /** Format: uuid */
+                        personId: string | null;
+                        numbers: {
+                            /** Format: uuid */
+                            id: string;
+                            type: string;
+                            value: string;
+                            country: string | null;
+                            label: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description The request is malformed or fails validation, or a tenant is required. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The caller lacks the permission, the feature is off, or the tenant is suspended or does not match. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The resource does not exist or is not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description If-Match does not match the current version of the resource. */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The Idempotency-Key was used with a different request. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description If-Match is required and missing. */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A request with the same Idempotency-Key is still being processed, or the service is unavailable; retry after the number of seconds in the Retry-After header. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    partiesCompanyNumbersDelete: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The version of the resource this change is based on, as a strong entity tag: the ETag of the resource. */
+                "If-Match": string;
+            };
+            path: {
+                companyId: string;
+                numberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Remove a further registration number. Answers with the company. */
+            200: {
+                headers: {
+                    /** @description The strong entity tag of the resource: its version in double quotes. */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        kind: string;
+                        registrationNumber: string | null;
+                        taxNumber: string | null;
+                        country: string | null;
+                        email: string | null;
+                        phone: string | null;
+                        language: string | null;
+                        note: string | null;
+                        status: string;
+                        isErased: boolean;
+                        addresses: {
+                            /** Format: uuid */
+                            id: string;
+                            type: string;
+                            line1: string;
+                            line2: string | null;
+                            city: string;
+                            postalCode: string | null;
+                            region: string | null;
+                            country: string;
+                            isPrimary: boolean;
+                        }[];
+                        version: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        /** Format: uuid */
+                        personId: string | null;
+                        numbers: {
+                            /** Format: uuid */
+                            id: string;
+                            type: string;
+                            value: string;
+                            country: string | null;
+                            label: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description The request is malformed or fails validation, or a tenant is required. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The caller lacks the permission, the feature is off, or the tenant is suspended or does not match. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The resource does not exist or is not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description If-Match does not match the current version of the resource. */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description If-Match is required and missing. */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    partiesCompanyNumbersUpdate: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The version of the resource this change is based on, as a strong entity tag: the ETag of the resource. */
+                "If-Match": string;
+            };
+            path: {
+                companyId: string;
+                numberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/merge-patch+json": {
+                    type?: string | null;
+                    value?: string | null;
+                    country?: string | null;
+                    label?: string | null;
+                };
+                "application/json": {
+                    type?: string | null;
+                    value?: string | null;
+                    country?: string | null;
+                    label?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Change a further registration number (JSON Merge Patch). Answers with the company. */
+            200: {
+                headers: {
+                    /** @description The strong entity tag of the resource: its version in double quotes. */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        kind: string;
+                        registrationNumber: string | null;
+                        taxNumber: string | null;
+                        country: string | null;
+                        email: string | null;
+                        phone: string | null;
+                        language: string | null;
+                        note: string | null;
+                        status: string;
+                        isErased: boolean;
+                        addresses: {
+                            /** Format: uuid */
+                            id: string;
+                            type: string;
+                            line1: string;
+                            line2: string | null;
+                            city: string;
+                            postalCode: string | null;
+                            region: string | null;
+                            country: string;
+                            isPrimary: boolean;
+                        }[];
+                        version: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        /** Format: uuid */
+                        personId: string | null;
+                        numbers: {
+                            /** Format: uuid */
+                            id: string;
+                            type: string;
+                            value: string;
+                            country: string | null;
+                            label: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description The request is malformed or fails validation, or a tenant is required. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The caller lacks the permission, the feature is off, or the tenant is suspended or does not match. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The resource does not exist or is not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description If-Match does not match the current version of the resource. */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description If-Match is required and missing. */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     partiesCompaniesReactivate: {
         parameters: {
             query?: never;
@@ -1659,6 +2207,16 @@ export interface operations {
                         createdAt: string;
                         /** Format: date-time */
                         updatedAt: string;
+                        /** Format: uuid */
+                        personId: string | null;
+                        numbers: {
+                            /** Format: uuid */
+                            id: string;
+                            type: string;
+                            value: string;
+                            country: string | null;
+                            label: string | null;
+                        }[];
                     };
                 };
             };
@@ -3001,7 +3559,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Erase a person for a data-protection request: their personal facts become placeholders and their legacy identifier is removed, the id and the memberships stay. The company of kind naturalPerson that is the same human is erased too. Cannot be undone. */
+            /** @description Erase a person for a data-protection request: their personal facts become placeholders and their legacy identifier is removed, the id and the memberships stay, without their position. The company of kind naturalPerson that is the same human is erased too. Cannot be undone. */
             200: {
                 headers: {
                     /** @description The strong entity tag of the resource: its version in double quotes. */
