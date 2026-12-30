@@ -1328,7 +1328,7 @@ describe("Import from Excel", () => {
       "POST /api/v1/people/actions/import": () => answer,
     });
     for (const [hook, path, key] of [
-      [useCompanyImport, "/api/v1/companies/actions/import", "registrationNumber"],
+      [useCompanyImport, "/api/v1/companies/actions/import", ["registrationNumber", "country"]],
       [usePersonImport, "/api/v1/people/actions/import", "email"],
     ] as const) {
       const { result } = renderHook(hook, {
@@ -1338,7 +1338,7 @@ describe("Import from Excel", () => {
           </Wrapper>
         ),
       });
-      expect(result.current.keyName).toBe(key);
+      expect(result.current.keyName).toEqual(key);
       const signal = new AbortController().signal;
       await result.current.run([{ name: "A" }], { dryRun: false, idempotencyKey: "k1", signal });
       expect(calls.at(-1)).toEqual({

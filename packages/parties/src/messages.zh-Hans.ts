@@ -62,6 +62,7 @@ const messages: Readonly<Record<string, string>> = {
   "parties.field.company": "公司",
   "parties.field.person": "个人",
   "parties.import.person": "个人（电子邮件）",
+  "parties.import.addressCountry": "地址国家/地区",
   "parties.field.relationship": "关系",
   "parties.field.validFrom": "开始",
   "parties.field.validTo": "结束",

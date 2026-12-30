@@ -14,7 +14,7 @@ type PersonImportBody =
 const keyed = (idempotencyKey: string | undefined): { headers?: { "Idempotency-Key": string } } =>
   idempotencyKey === undefined ? {} : { headers: { "Idempotency-Key": idempotencyKey } };
 
-/** A company is told apart by its registration number in its country; the person of a company is written by the e-mail address. Addresses and further numbers are not in the file. */
+/** A company is told apart by its registration number in its country; the person of a company is written by the e-mail address. One address, the primary one, is in the file; further addresses and further numbers are not. */
 export function useCompanyImport(): ImportDescription {
   const t = useT();
   const client = useClient();
@@ -41,8 +41,15 @@ export function useCompanyImport(): ImportDescription {
         { name: "language", label: t("parties.field.language"), type: "string" },
         { name: "note", label: t("parties.field.note"), type: "string" },
         { name: "personId", label: t("parties.import.person"), type: "guid", textName: "person" },
+        // The one address a create takes: the primary one of the company.
+        { name: "addressLine1", label: t("parties.field.line1"), type: "string" },
+        { name: "addressLine2", label: t("parties.field.line2"), type: "string" },
+        { name: "addressCity", label: t("parties.field.city"), type: "string" },
+        { name: "addressPostalCode", label: t("parties.field.postalCode"), type: "string" },
+        { name: "addressRegion", label: t("parties.field.region"), type: "string" },
+        { name: "addressCountry", label: t("parties.import.addressCountry"), type: "string" },
       ],
-      keyName: "registrationNumber",
+      keyName: ["registrationNumber", "country"],
       run: (rows, { dryRun, idempotencyKey, signal }) =>
         client.post("/api/v1/companies/actions/import", {
           body: { dryRun, rows } as unknown as CompanyImportBody,

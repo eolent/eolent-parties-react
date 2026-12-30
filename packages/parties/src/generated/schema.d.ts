@@ -645,6 +645,18 @@ export interface operations {
                      * @default null
                      */
                     personId?: string | null;
+                    /** @default null */
+                    addressLine1?: string | null;
+                    /** @default null */
+                    addressLine2?: string | null;
+                    /** @default null */
+                    addressCity?: string | null;
+                    /** @default null */
+                    addressPostalCode?: string | null;
+                    /** @default null */
+                    addressRegion?: string | null;
+                    /** @default null */
+                    addressCountry?: string | null;
                 };
             };
         };
