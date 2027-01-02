@@ -575,6 +575,9 @@ export interface operations {
                                 country: string | null;
                                 label: string | null;
                             }[];
+                            tradeName: string | null;
+                            taxRegime: string | null;
+                            stateRegistration: string | null;
                         }[];
                         nextCursor: string | null;
                         /** @default null */
@@ -657,6 +660,12 @@ export interface operations {
                     addressRegion?: string | null;
                     /** @default null */
                     addressCountry?: string | null;
+                    /** @default null */
+                    tradeName?: string | null;
+                    /** @default null */
+                    taxRegime?: string | null;
+                    /** @default null */
+                    stateRegistration?: string | null;
                 };
             };
         };
@@ -710,6 +719,9 @@ export interface operations {
                             country: string | null;
                             label: string | null;
                         }[];
+                        tradeName: string | null;
+                        taxRegime: string | null;
+                        stateRegistration: string | null;
                     };
                 };
             };
@@ -918,6 +930,9 @@ export interface operations {
                             country: string | null;
                             label: string | null;
                         }[];
+                        tradeName: string | null;
+                        taxRegime: string | null;
+                        stateRegistration: string | null;
                     };
                 };
             };
@@ -985,6 +1000,9 @@ export interface operations {
                     note?: string | null;
                     /** Format: uuid */
                     personId?: string | null;
+                    tradeName?: string | null;
+                    taxRegime?: string | null;
+                    stateRegistration?: string | null;
                 };
                 "application/json": {
                     name?: string | null;
@@ -998,6 +1016,9 @@ export interface operations {
                     note?: string | null;
                     /** Format: uuid */
                     personId?: string | null;
+                    tradeName?: string | null;
+                    taxRegime?: string | null;
+                    stateRegistration?: string | null;
                 };
             };
         };
@@ -1051,6 +1072,9 @@ export interface operations {
                             country: string | null;
                             label: string | null;
                         }[];
+                        tradeName: string | null;
+                        taxRegime: string | null;
+                        stateRegistration: string | null;
                     };
                 };
             };
@@ -1189,6 +1213,9 @@ export interface operations {
                             country: string | null;
                             label: string | null;
                         }[];
+                        tradeName: string | null;
+                        taxRegime: string | null;
+                        stateRegistration: string | null;
                     };
                 };
             };
@@ -1330,6 +1357,9 @@ export interface operations {
                             country: string | null;
                             label: string | null;
                         }[];
+                        tradeName: string | null;
+                        taxRegime: string | null;
+                        stateRegistration: string | null;
                     };
                 };
             };
@@ -1476,6 +1506,9 @@ export interface operations {
                             country: string | null;
                             label: string | null;
                         }[];
+                        tradeName: string | null;
+                        taxRegime: string | null;
+                        stateRegistration: string | null;
                     };
                 };
             };
@@ -1598,6 +1631,9 @@ export interface operations {
                             country: string | null;
                             label: string | null;
                         }[];
+                        tradeName: string | null;
+                        taxRegime: string | null;
+                        stateRegistration: string | null;
                     };
                 };
             };
@@ -1722,6 +1758,9 @@ export interface operations {
                             country: string | null;
                             label: string | null;
                         }[];
+                        tradeName: string | null;
+                        taxRegime: string | null;
+                        stateRegistration: string | null;
                     };
                 };
             };
@@ -1960,6 +1999,9 @@ export interface operations {
                             country: string | null;
                             label: string | null;
                         }[];
+                        tradeName: string | null;
+                        taxRegime: string | null;
+                        stateRegistration: string | null;
                     };
                 };
             };
@@ -2101,6 +2143,9 @@ export interface operations {
                             country: string | null;
                             label: string | null;
                         }[];
+                        tradeName: string | null;
+                        taxRegime: string | null;
+                        stateRegistration: string | null;
                     };
                 };
             };
@@ -2239,6 +2284,9 @@ export interface operations {
                             country: string | null;
                             label: string | null;
                         }[];
+                        tradeName: string | null;
+                        taxRegime: string | null;
+                        stateRegistration: string | null;
                     };
                 };
             };
@@ -2361,6 +2409,9 @@ export interface operations {
                             country: string | null;
                             label: string | null;
                         }[];
+                        tradeName: string | null;
+                        taxRegime: string | null;
+                        stateRegistration: string | null;
                     };
                 };
             };

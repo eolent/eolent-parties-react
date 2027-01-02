@@ -62,9 +62,12 @@ import type { CompanyResponse } from "./types.ts";
 
 const names = [
   "name",
+  "tradeName",
   "kind",
   "registrationNumber",
   "taxNumber",
+  "taxRegime",
+  "stateRegistration",
   "country",
   "email",
   "phone",
@@ -79,6 +82,7 @@ function useCompanySpecs(): readonly FieldSpec[] {
   const iso = useIsoSuggestions();
   return [
     { name: "name", label: t("parties.field.name"), required: true },
+    { name: "tradeName", label: t("parties.field.tradeName") },
     {
       name: "kind",
       label: t("parties.field.kind"),
@@ -90,6 +94,8 @@ function useCompanySpecs(): readonly FieldSpec[] {
     },
     { name: "registrationNumber", label: t("parties.field.registrationNumber") },
     { name: "taxNumber", label: t("parties.field.taxNumber") },
+    { name: "taxRegime", label: t("parties.field.taxRegime") },
+    { name: "stateRegistration", label: t("parties.field.stateRegistration") },
     {
       name: "country",
       label: t("parties.field.country"),
