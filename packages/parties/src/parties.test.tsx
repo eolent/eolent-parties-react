@@ -59,6 +59,9 @@ const acme = {
   phone: null,
   language: null,
   note: null,
+  tradeName: null,
+  taxRegime: null,
+  stateRegistration: null,
   status: "active",
   isErased: false,
   addresses: [],
@@ -209,6 +212,9 @@ describe("the companies screen", () => {
     fireEvent.click(await screen.findByRole("link", { name: "Acme" }));
     const name = await screen.findByLabelText("Name");
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Save" }).disabled).toBe(true);
+    for (const label of ["Trade name", "Tax regime", "State registration"]) {
+      expect(screen.getByRole("textbox", { name: label })).toBeTruthy();
+    }
     fireEvent.change(name, { target: { value: "Acme Ltd" } });
     fireEvent.change(screen.getByRole("textbox", { name: "Registration number" }), { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -518,6 +524,9 @@ describe("the people screen", () => {
     phone: null,
     language: null,
     note: null,
+    tradeName: null,
+    taxRegime: null,
+    stateRegistration: null,
     status: "active",
     isErased: false,
     linkedCompanyId: null,
@@ -652,6 +661,9 @@ describe("a change that was refused because the record changed", () => {
       phone: null,
       language: null,
       note: null,
+      tradeName: null,
+      taxRegime: null,
+      stateRegistration: null,
       status: "active",
       isErased: false,
       linkedCompanyId: null,
@@ -868,6 +880,9 @@ const jana = {
   phone: null,
   language: null,
   note: null,
+  tradeName: null,
+  taxRegime: null,
+  stateRegistration: null,
   status: "active",
   isErased: false,
   linkedCompanyId: null,

@@ -6,6 +6,7 @@
 
 ### Added
 
+- Companies: the fields **trade name**, **tax regime** and **state registration**, all free text.
 - Companies: a **tax number** column and the filter **Only shared tax numbers**. A tax number that another company has is refused at the field with the name of that company and a link to it, for who may read companies.
 - A company of a natural person: the picker **This company is this person**, on the form of a new company and on the company, for who may read people; without a link the screen says that erasing a person will not erase the company. A person shows the company that is them.
 - A tab **Numbers** of a company: the further registration numbers, with add, edit and remove.
